@@ -1,0 +1,108 @@
+/* ═══════════════════════════════════════════════════════════
+   Surjya Bakery — MOBILE FIX (v12)
+   Har page ke <head> ke aakhir me load hota hai, isliye har
+   page ke purane !important rules ko (specificity se) override
+   karta hai. Sirf phone par asar; desktop ko nahi chhuta.
+   ═══════════════════════════════════════════════════════════ */
+
+/* 1. Phone ki asli visible height (address-bar/keyboard ke hisaab se).
+   100vh mobile par address bar ke peeche tak jata hai -> neeche ka content kat jata tha. */
+@supports (height: 100dvh) {
+  html body .app { height: 100dvh; }
+  html body .sidebar { height: 100dvh; }
+  html body { min-height: 100dvh; }
+}
+
+@media (max-width: 768px) {
+
+  /* 2. iPhone auto-zoom: purana fix (`input{16px !important}`) kaam nahi karta tha
+     kyunki `input[type=text]{14px !important}` ki specificity zyada thi. */
+  html body input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]):not(.pin-input),
+  html body select,
+  html body textarea {
+    font-size: 16px !important;
+  }
+
+  /* 3. Modal / bottom-sheet: keyboard khulne par ya chhoti screen par scroll ho sake */
+  html body .modal-sheet,
+  html body .detail-sheet,
+  html body .modal-card {
+    max-height: 90dvh;
+    max-height: calc(100dvh - 24px);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+  }
+  html body .modal-sheet { padding-bottom: calc(36px + env(safe-area-inset-bottom, 0px)) !important; }
+
+  /* 4. Header: title + buttons ek line me, button ka text 2 line me na tute */
+  html body .top-header { gap: 10px; }
+  html body .header-left { min-width: 0; flex: 1 1 auto; gap: 10px; }
+  html body .header-left > div { min-width: 0; }
+  html body .page-title, html body .welcome-msg { font-size: 26px !important; line-height: 1.15; }
+  html body .page-sub, html body .greeting { overflow: hidden; text-overflow: ellipsis; }
+  html body .header-actions { flex: 0 0 auto; gap: 6px; }
+  html body .btn-add, html body .btn-add-staff, html body .btn-add-item {
+    white-space: nowrap; padding: 10px 14px !important; font-size: 13px !important;
+  }
+  html body .btn-export { padding: 10px 12px !important; min-width: 40px; min-height: 40px; }
+  html body .btn-export span { display: none; }
+
+  /* 5. Grid ke bachhe content se chaude na hon (1fr = min-content tak failta hai) */
+  .salary-row > *, .emp-actions > *, .action-row > *, .pay-mode > *, .stats-grid > *,
+  .form-row > *, .input-grid > *, .btn-row > *, .type-row > *, .sum-stats > *,
+  .pay-grid > *, .add-row > *, .entry-row > *, .stock-btn-row > *, .btn-grid > *,
+  .form-grid > *, .grid-top > *, .cart-layout > * { min-width: 0; }
+  .salary-row, .emp-actions, .action-row, .pay-mode {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+  html body:not(.p-livesale) .stat-card h3, html body:not(.p-livesale) .card-info h3 { font-size: 18px !important; overflow-wrap: anywhere; }
+  html body:not(.p-livesale) .stat-card { padding: 14px 14px !important; }
+  .p-livesale .stat-card h3 { overflow-wrap: anywhere; }
+
+  /* 6. Ledger entry row: 120px fixed column chhoti screen par bahut bada */
+  .entry-row { grid-template-columns: 96px minmax(0, 1fr); }
+
+  /* 7. Floating buttons / bottom bars: notch + home-indicator ke upar */
+  html body .fab, html body .fab-cart {
+    bottom: calc(20px + env(safe-area-inset-bottom, 0px)) !important;
+    right: 16px !important;
+  }
+  .cart-drawer { padding-bottom: env(safe-area-inset-bottom, 0px); }
+  html body .content { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
+  html body .sidebar { padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px)); }
+
+  /* 8. Tap targets (>= 40px) */
+  html body .icon-btn, html body .back-btn, html body .dark-btn { min-width: 40px; min-height: 40px; }
+  .change-pin-link, .back-link { display: inline-block; padding: 10px 6px; }
+  .cat-chip, .tab, .chip { min-height: 36px; }
+
+  /* 9. Lambe naam / amount layout na tode */
+  .card, .stat-card, .inv-card, .order-card, .emp-card, .item-card, .customer-card, .record-card { min-width: 0; overflow-wrap: anywhere; }
+  .cart-table td, .inv-items-table td { word-break: break-word; }
+  .cart-table td { padding: 10px 8px; font-size: 13px; }
+  #cartCard { overflow-x: auto !important; }
+
+  /* 10. Splash loader: 30px text 360px screen par 2 line me tut raha tha */
+  html body .loader-script { font-size: clamp(20px, 6.4vw, 28px); white-space: nowrap; }
+  html body .loader-text { max-width: 94vw; justify-content: center; }
+}
+
+/* Chhote phone (<= 380px) */
+@media (max-width: 380px) {
+  html body .content { padding-left: 12px !important; padding-right: 12px !important; }
+  html body .page-title, html body .welcome-msg { font-size: 23px !important; }
+  html body:not(.p-livesale) .stat-card h3 { font-size: 16px !important; }
+  html body .card { padding: 16px 14px !important; }
+}
+
+/* Touch devices: hover par chipka hua lift/scale na ho */
+@media (hover: none) {
+  .fab:hover, .item-tile:hover, .card:hover { transform: none; }
+}
+
+/* Live Sale: 3 chhote stat box me label beech se na tute */
+@media (max-width: 768px) {
+  .p-livesale .stat-card { overflow-wrap: normal; }
+  .p-livesale .stat-card p { font-size: 9.5px; letter-spacing: 0.2px; }
+}

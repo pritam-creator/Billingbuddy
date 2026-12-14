@@ -78,7 +78,7 @@
         const el = document.createElement('div');
         el.className = 'flour-particle';
         el.innerText = BAKERY_EMOJIS[Math.floor(Math.random() * BAKERY_EMOJIS.length)];
-        el.style.left = Math.random() * 100 + 'vw';
+        el.style.left = Math.random() * 94 + "vw";
         el.style.top  = '-30px';
         const dur = 2.2 + Math.random() * 1.8;
         el.style.animationDuration = dur + 's';
@@ -142,7 +142,7 @@
       const el = document.createElement('div');
       el.className = 'emoji-burst';
       el.innerText = emoji;
-      el.style.left = (x + (i - 2) * 28) + 'px';
+      el.style.left = Math.max(8, Math.min(window.innerWidth - 32, x + (i - 2) * 28)) + 'px';
       el.style.top  = y + 'px';
       el.style.animationDelay = (i * 0.07) + 's';
       document.body.appendChild(el);
