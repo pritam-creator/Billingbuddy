@@ -1,12 +1,20 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>
+/* Surjya Bakery shared helpers (fix v3) */
+function esc(v){return String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
+function jsArg(v){return JSON.stringify(String(v==null?"":v)).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"\\u003c");}
+(function(){try{var r=localStorage.getItem("userRole");var p=location.pathname.split("/").pop();
+if(r==="staff"&&(p==="settings.html"||p==="employees.html"))location.replace("dashboard.html");}catch(e){}})();
+</script>
+
     <link rel="manifest" href="manifest.json">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Reset PIN - Surjya Bakery</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Sacramento&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
         html { overflow-x: hidden; overscroll-behavior-y: contain; }
@@ -22,7 +30,7 @@
             background-color: var(--bg);
             background-image: radial-gradient(ellipse at 20% 20%, rgba(200,134,10,0.07) 0%, transparent 60%),
                               radial-gradient(ellipse at 80% 80%, rgba(200,134,10,0.05) 0%, transparent 60%);
-            font-family: 'DM Sans', sans-serif; padding: 20px; overflow-x: hidden; }
+            font-family: var(--font-body,'Nunito',system-ui,sans-serif); padding: 20px; overflow-x: hidden; }
         .card {
             background: var(--card); padding: 44px 40px 36px; border-radius: 28px;
             width: 100%; max-width: 360px; border: 1px solid var(--border);
@@ -34,10 +42,10 @@
 
         .logo-wrap { width: 72px; height: 72px; border-radius: 18px; margin: 0 auto 16px; overflow: hidden; }
         .logo-wrap img { width: 100%; height: 100%; object-fit: cover; border-radius: 18px; }
-        .shop-name { font-family: 'Playfair Display', serif; font-size: 20px; color: var(--text); margin-bottom: 4px; }
+        .shop-name { font-family: var(--font-head,'Sacramento',cursive); font-size: 20px; color: var(--text); margin-bottom: 4px; }
         .shop-sub { font-size: 11px; color: var(--sub); margin-bottom: 28px; font-weight: 500; letter-spacing: 0.5px; text-transform: uppercase; }
 
-        .reset-title { font-family: 'Playfair Display', serif; font-size: 20px; color: var(--text); margin-bottom: 6px; }
+        .reset-title { font-family: var(--font-head,'Sacramento',cursive); font-size: 20px; color: var(--text); margin-bottom: 6px; }
         .reset-sub { font-size: 12px; color: var(--sub); margin-bottom: 24px; line-height: 1.5; }
 
         .form-group { text-align: left; margin-bottom: 12px; min-width: 0; }
@@ -46,7 +54,7 @@
         .form-input {
             width: 100%; height: 50px; border-radius: 12px; border: 1.5px solid var(--border);
             background: var(--input-bg); padding: 0 16px; font-size: 15px;
-            font-family: 'DM Sans', sans-serif; color: var(--text); outline: none; transition: all 0.2s; font-weight: 500;
+            font-family: var(--font-body,'Nunito',system-ui,sans-serif); color: var(--text); outline: none; transition: all 0.2s; font-weight: 500;
         }
         .form-input:focus { border-color: var(--accent); background: #fff; box-shadow: 0 0 0 3px rgba(200,134,10,0.12); }
         .form-input.error { border-color: var(--error); }
@@ -56,7 +64,7 @@
         .btn-primary {
             width: 100%; padding: 15px; border: none; border-radius: 14px;
             background: var(--text); color: #fff; font-size: 14px; font-weight: 600;
-            font-family: 'DM Sans', sans-serif; cursor: pointer; transition: all 0.2s;
+            font-family: var(--font-body,'Nunito',system-ui,sans-serif); cursor: pointer; transition: all 0.2s;
         }
         .btn-primary:hover:not(:disabled) { background: #2d2010; }
         .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
@@ -73,7 +81,7 @@
         /* Success state */
         .success-state { display: none; }
         .success-icon { font-size: 48px; margin-bottom: 12px; }
-        .success-title { font-family: 'Playfair Display', serif; font-size: 20px; color: var(--success); margin-bottom: 8px; }
+        .success-title { font-family: var(--font-head,'Sacramento',cursive); font-size: 20px; color: var(--success); margin-bottom: 8px; }
         .success-sub { font-size: 13px; color: var(--sub); margin-bottom: 24px; }
     
 /* ═══════════════════════════════════════════
@@ -82,7 +90,7 @@
 ═══════════════════════════════════════════ */
 
 /* ── 1. Typography scale — standardize ── */
-.page-title, .welcome-msg { font-size: 21px !important; }
+.page-title, .welcome-msg { font-size: 30px !important; }
 .section-label { font-size: 11px !important; letter-spacing: 0.9px !important; }
 .card-info p, .stat-card p, .sum-stat p { font-size: 11px !important; letter-spacing: 0.5px !important; }
 .card-info h3, .stat-card h3 { font-size: 20px !important; }
@@ -158,10 +166,15 @@ select, .entry-input, .phone-input,
 /* ── 6. Input padding — consistent ── */
 input[type="text"], input[type="number"],
 input[type="tel"], input[type="password"],
-select, .entry-input, .search-wrap input {
+select, .entry-input {
     padding: 12px 14px !important;
     font-size: 14px !important;
 }
+/* icon wale search box: icon ke liye left padding bachao (pehle icon text ke upar aa jata tha) */
+.search-wrap input, .search-bar input { padding: 12px 14px 12px 40px !important; }
+/* chhote boxes (PIN / qty) me bada padding text kaat deta tha */
+input.pin-input { padding: 0 !important; font-size: 20px !important; }
+input.qty-input { padding: 0 4px !important; }
 
 /* ── 7. Card padding — consistent ── */
 .card { padding: 18px 20px !important; }
@@ -182,7 +195,8 @@ select, .entry-input, .search-wrap input {
 .stock-badge { padding: 3px 8px !important; font-size: 10.5px !important; }
 
 /* ── 10. Section label spacing ── */
-.section-label { margin-bottom: 12px !important; margin-top: 4px !important; }
+.section-label { margin-bottom: 12px !important; margin-top: 22px !important; }
+.section-label:first-child { margin-top: 4px !important; }
 
 /* ── 11. Modal sheet consistent padding ── */
 .modal-sheet { padding: 26px 22px 36px !important; }
@@ -208,19 +222,23 @@ select, .entry-input, .search-wrap input {
         <div class="reset-sub">Pehle apna current PIN enter karo,<br>phir naya PIN set karo.</div>
 
         <div class="form-group">
+            <label class="form-label">Login ID</label>
+            <input class="form-input" id="loginId" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="admin / staff ID" style="letter-spacing:0;">
+        </div>
+        <div class="form-group">
             <label class="form-label">Current PIN</label>
-            <input class="form-input" id="oldPin" type="password" maxlength="4" inputmode="numeric" autocomplete="off" placeholder="••••">
+            <input class="form-input" id="oldPin" type="password" maxlength="6" inputmode="numeric" autocomplete="off" placeholder="••••••">
         </div>
 
         <div class="divider"></div>
 
         <div class="form-group">
             <label class="form-label">New PIN</label>
-            <input class="form-input" id="newPin" type="password" maxlength="4" inputmode="numeric" autocomplete="off" placeholder="••••">
+            <input class="form-input" id="newPin" type="password" maxlength="6" inputmode="numeric" autocomplete="off" placeholder="••••••">
         </div>
         <div class="form-group">
             <label class="form-label">Confirm New PIN</label>
-            <input class="form-input" id="confirmPin" type="password" maxlength="4" inputmode="numeric" autocomplete="off" placeholder="••••">
+            <input class="form-input" id="confirmPin" type="password" maxlength="6" inputmode="numeric" autocomplete="off" placeholder="••••••">
         </div>
 
         <button class="btn-primary" id="submitBtn" onclick="resetPin()">Update PIN</button>
@@ -239,73 +257,57 @@ select, .entry-input, .search-wrap input {
 
 </div>
 
+<script>window.SB_PUBLIC_PAGE = true;</script>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+<script src="auth.js"></script>
 <script>
-    const firebaseConfig = {
+    firebase.initializeApp({
         apiKey: "AIzaSyBjETFSgZsMDw1JRI0fIcUNMCMOHxBMaLA",
         authDomain: "billingbuddy-551f9.firebaseapp.com",
         projectId: "billingbuddy-551f9",
         appId: "1:287026017084:web:aae879570ad706e5a2a439"
-    };
-    firebase.initializeApp(firebaseConfig);
-    const db = firebase.firestore();
-    db.enablePersistence({ synchronizeTabs: true }).catch(err => {
-        console.warn("Offline mode not available:", err.code); // multiple tabs / unsupported browser
     });
-
+    const auth = firebase.auth();
     const msgEl   = document.getElementById("message");
+    const idEl    = document.getElementById("loginId");
     const oldPin  = document.getElementById("oldPin");
     const newPin  = document.getElementById("newPin");
-    const confirm = document.getElementById("confirmPin");
-
+    const confirmPin = document.getElementById("confirmPin");
+    try { idEl.value = localStorage.getItem("lastLoginId") || ""; } catch (e) {}
     function showMsg(text, color) { msgEl.textContent = text; msgEl.style.color = color; }
 
-    // Enter key support
-    [oldPin, newPin, confirm].forEach(el => {
+    [oldPin, newPin, confirmPin].forEach(el => {
         el.addEventListener("keydown", e => { if (e.key === "Enter") resetPin(); });
         el.addEventListener("input",   e => { e.target.value = e.target.value.replace(/\D/g, ""); });
     });
 
     async function resetPin() {
-        const o = oldPin.value.trim();
-        const n = newPin.value.trim();
-        const c = confirm.value.trim();
-
-        [oldPin, newPin, confirm].forEach(el => el.classList.remove("error"));
-
-        if (o.length !== 4) { oldPin.classList.add("error"); return showMsg("Current PIN 4 digits ka hona chahiye.", "#dc2626"); }
-        if (n.length !== 4) { newPin.classList.add("error"); return showMsg("Naya PIN 4 digits ka hona chahiye.", "#dc2626"); }
-        if (n !== c)        { confirm.classList.add("error"); return showMsg("Dono naye PIN match nahi kar rahe.", "#dc2626"); }
+        const id = idEl.value.trim(), o = oldPin.value.trim(), n = newPin.value.trim(), c = confirmPin.value.trim();
+        [idEl, oldPin, newPin, confirmPin].forEach(el => el.classList.remove("error"));
+        if (!id)            { idEl.classList.add("error");   return showMsg("Login ID daalo.", "#dc2626"); }
+        if (o.length !== 6) { oldPin.classList.add("error"); return showMsg("Current PIN 6 digits ka hona chahiye.", "#dc2626"); }
+        if (n.length !== 6) { newPin.classList.add("error"); return showMsg("Naya PIN 6 digits ka hona chahiye.", "#dc2626"); }
+        if (n !== c)        { confirmPin.classList.add("error"); return showMsg("Dono naye PIN match nahi kar rahe.", "#dc2626"); }
         if (o === n)        { newPin.classList.add("error"); return showMsg("Naya PIN purane se alag hona chahiye.", "#dc2626"); }
 
         const btn = document.getElementById("submitBtn");
-        btn.disabled = true;
-        btn.textContent = "Verifying...";
-        showMsg("", "");
-
+        btn.disabled = true; btn.textContent = "Verifying..."; showMsg("", "");
         try {
-            const docSnap = await db.collection("settings").doc("admin").get();
-            if (!docSnap.exists || o !== String(docSnap.data().pin)) {
-                oldPin.classList.add("error");
-                btn.disabled = false;
-                btn.textContent = "Update PIN";
-                return showMsg("Current PIN galat hai.", "#dc2626");
-            }
-
+            const cred = await auth.signInWithEmailAndPassword(sbToEmail(id), o);
             btn.textContent = "Saving...";
-            await db.collection("settings").doc("admin").update({ pin: n });
-
+            await cred.user.updatePassword(n);
+            await auth.signOut(); sbClearSession();
             document.getElementById("formState").style.display   = "none";
             document.getElementById("successState").style.display = "block";
-
         } catch (e) {
-            btn.disabled = false;
-            btn.textContent = "Update PIN";
-            showMsg("Connection error. Try again.", "#dc2626");
+            btn.disabled = false; btn.textContent = "Update PIN";
+            const wrong = ["auth/invalid-credential","auth/wrong-password","auth/user-not-found","auth/invalid-email"];
+            if (wrong.includes(e.code)) { oldPin.classList.add("error"); showMsg("Login ID ya current PIN galat hai.", "#dc2626"); }
+            else if (e.code === "auth/too-many-requests") showMsg("Bahut koshish ho gayi. Thodi der baad try karo.", "#dc2626");
+            else showMsg("Connection error. Try again.", "#dc2626");
         }
     }
-
     function goBack() { window.location.replace("index.html"); }
     window.onerror = (m, s, l) => console.error(m, s, l);
 </script>

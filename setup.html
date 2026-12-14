@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>
+/* Surjya Bakery shared helpers (fix v3) */
+function esc(v){return String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
+function jsArg(v){return JSON.stringify(String(v==null?"":v)).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"\\u003c");}
+(function(){try{var r=localStorage.getItem("userRole");var p=location.pathname.split("/").pop();
+if(r==="staff"&&(p==="settings.html"||p==="employees.html"))location.replace("dashboard.html");}catch(e){}})();
+</script>
+
+    <link rel="manifest" href="manifest.json">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>One-time Setup - Surjya Bakery</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Sacramento&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        html { overflow-x: hidden; overscroll-behavior-y: contain; }
+        img, svg, table, video, canvas { max-width: 100%; }
+        :root {
+            --bg: #faf7f2; --card: #ffffff; --text: #1a1208;
+            --sub: #9c8e7a; --border: #ede8df;
+            --accent: #c8860a; --error: #dc2626; --success: #16a34a;
+            --input-bg: #f7f3ed;
+        }
+        body {
+            min-height: 100vh; display: flex; justify-content: center; align-items: center;
+            background-color: var(--bg);
+            background-image: radial-gradient(ellipse at 20% 20%, rgba(200,134,10,0.07) 0%, transparent 60%),
+                              radial-gradient(ellipse at 80% 80%, rgba(200,134,10,0.05) 0%, transparent 60%);
+            font-family: var(--font-body,'Nunito',system-ui,sans-serif); padding: 20px; overflow-x: hidden; }
+        .card {
+            background: var(--card); padding: 44px 40px 36px; border-radius: 28px;
+            width: 100%; max-width: 360px; border: 1px solid var(--border);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.04), 0 12px 40px rgba(0,0,0,0.08);
+            text-align: center;
+            animation: slideUp 0.5s cubic-bezier(0.22,1,0.36,1) both;
+        }
+        @keyframes slideUp { from { opacity:0; transform:translateY(24px); } to { opacity:1; transform:translateY(0); } }
+
+        .logo-wrap { width: 72px; height: 72px; border-radius: 18px; margin: 0 auto 16px; overflow: hidden; }
+        .logo-wrap img { width: 100%; height: 100%; object-fit: cover; border-radius: 18px; }
+        .shop-name { font-family: var(--font-head,'Sacramento',cursive); font-size: 20px; color: var(--text); margin-bottom: 4px; }
+        .shop-sub { font-size: 11px; color: var(--sub); margin-bottom: 28px; font-weight: 500; letter-spacing: 0.5px; text-transform: uppercase; }
+
+        .reset-title { font-family: var(--font-head,'Sacramento',cursive); font-size: 20px; color: var(--text); margin-bottom: 6px; }
+        .reset-sub { font-size: 12px; color: var(--sub); margin-bottom: 24px; line-height: 1.5; }
+
+        .form-group { text-align: left; margin-bottom: 12px; min-width: 0; }
+        .form-group input, .form-group select { width: 100%; min-width: 0; }
+        .form-label { font-size: 11px; font-weight: 700; color: var(--sub); text-transform: uppercase; letter-spacing: 0.6px; display: block; margin-bottom: 6px; }
+        .form-input {
+            width: 100%; height: 50px; border-radius: 12px; border: 1.5px solid var(--border);
+            background: var(--input-bg); padding: 0 16px; font-size: 15px;
+            font-family: var(--font-body,'Nunito',system-ui,sans-serif); color: var(--text); outline: none; transition: all 0.2s; font-weight: 500;
+        }
+        .form-input:focus { border-color: var(--accent); background: #fff; box-shadow: 0 0 0 3px rgba(200,134,10,0.12); }
+        .form-input.error { border-color: var(--error); }
+
+        .divider { height: 1px; background: var(--border); margin: 20px 0 16px; }
+
+        .btn-primary {
+            width: 100%; padding: 15px; border: none; border-radius: 14px;
+            background: var(--text); color: #fff; font-size: 14px; font-weight: 600;
+            font-family: var(--font-body,'Nunito',system-ui,sans-serif); cursor: pointer; transition: all 0.2s;
+        }
+        .btn-primary:hover:not(:disabled) { background: #2d2010; }
+        .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+
+        .message { margin-top: 14px; font-size: 13px; min-height: 20px; font-weight: 500; }
+
+        .back-link {
+            margin-top: 20px; display: inline-flex; align-items: center; gap: 5px;
+            color: var(--sub); font-size: 12px; font-weight: 500; cursor: pointer;
+            text-decoration: none; transition: color 0.2s; letter-spacing: 0.3px;
+        }
+        .back-link:hover { color: var(--accent); }
+
+        /* Success state */
+        .success-state { display: none; }
+        .success-icon { font-size: 48px; margin-bottom: 12px; }
+        .success-title { font-family: var(--font-head,'Sacramento',cursive); font-size: 20px; color: var(--success); margin-bottom: 8px; }
+        .success-sub { font-size: 13px; color: var(--sub); margin-bottom: 24px; }
+    
+/* ═══════════════════════════════════════════
+   GLOBAL CSS CONSISTENCY FIX
+   Applied to all pages
+═══════════════════════════════════════════ */
+
+/* ── 1. Typography scale — standardize ── */
+.page-title, .welcome-msg { font-size: 30px !important; }
+.section-label { font-size: 11px !important; letter-spacing: 0.9px !important; }
+.card-info p, .stat-card p, .sum-stat p { font-size: 11px !important; letter-spacing: 0.5px !important; }
+.card-info h3, .stat-card h3 { font-size: 20px !important; }
+
+/* ── 2. Border-radius — standardize ── */
+/* Cards */
+.card, .settings-card, .stat-card, .inv-card,
+.emp-card, .order-card, .item-card, .customer-card,
+.record-card, .detail-card, .stock-card, .prod-card,
+.login-card, .activity-card, .txn-card, .balance-card,
+.summary-card, .alert-card { border-radius: 18px !important; }
+
+/* Modals */
+.modal-card, .confirm-card, .logout-card { border-radius: 20px !important; }
+.modal-sheet, .detail-sheet { border-radius: 22px 22px 0 0 !important; }
+
+/* Inputs */
+input[type="text"], input[type="number"],
+input[type="tel"], input[type="password"],
+select, .entry-input, .phone-input,
+.search-wrap input, .reset-input { border-radius: 12px !important; }
+
+/* Buttons */
+.btn-primary, .btn-save, .btn-submit, .btn-create,
+.btn-print, .btn-wa-share, .btn-add, .btn-add-staff,
+.btn-add-item, .btn-export, .btn-outline,
+.btn-gave, .btn-got, .btn-settle, .btn-verify,
+.btn-restock, .btn-use, .btn-next, .btn-view,
+.act-btn, .action-chip, .checkout-btn,
+.conf-btn, .modal-btn { border-radius: 12px !important; }
+
+/* Small buttons / icon buttons */
+.icon-btn, .del-btn, .del-txn, .act-icon,
+.back-btn, .close-btn, .dark-btn { border-radius: 10px !important; }
+
+/* Chips / pills */
+.cat-chip, .tab, .chip, .badge,
+.status-pill, .stock-badge { border-radius: 8px !important; }
+
+/* FAB */
+.fab, .fab-cart { border-radius: 16px !important; }
+
+/* ── 3. Button padding — consistent touch targets ── */
+.btn-primary, .btn-save, .btn-submit, .btn-create,
+.btn-print, .btn-wa-share, .btn-verify,
+.checkout-btn { padding: 14px 20px !important; font-size: 14px !important; }
+
+.btn-add, .btn-add-staff, .btn-add-item,
+.btn-export, .action-chip { padding: 11px 18px !important; font-size: 13px !important; }
+
+.btn-gave, .btn-got, .btn-use, .btn-restock,
+.btn-settle, .btn-advance, .btn-attend-off,
+.btn-attend-on { padding: 12px 10px !important; font-size: 12.5px !important; }
+
+.conf-btn, .modal-btn { padding: 13px !important; font-size: 13.5px !important; }
+
+/* ── 4. Icon button size — consistent ── */
+.icon-btn, .act-icon, .back-btn, .dark-btn {
+    width: 38px !important;
+    height: 38px !important;
+    min-width: 38px !important;
+}
+
+/* ── 5. FAB — consistent size ── */
+.fab, .fab-cart {
+    width: 52px !important;
+    height: 52px !important;
+    font-size: 18px !important;
+    bottom: 24px !important;
+    right: 24px !important;
+}
+
+/* ── 6. Input padding — consistent ── */
+input[type="text"], input[type="number"],
+input[type="tel"], input[type="password"],
+select, .entry-input {
+    padding: 12px 14px !important;
+    font-size: 14px !important;
+}
+/* icon wale search box: icon ke liye left padding bachao (pehle icon text ke upar aa jata tha) */
+.search-wrap input, .search-bar input { padding: 12px 14px 12px 40px !important; }
+/* chhote boxes (PIN / qty) me bada padding text kaat deta tha */
+input.pin-input { padding: 0 !important; font-size: 20px !important; }
+input.qty-input { padding: 0 4px !important; }
+
+/* ── 7. Card padding — consistent ── */
+.card { padding: 18px 20px !important; }
+.settings-card { padding: 22px !important; }
+.stat-card { padding: 16px 18px !important; }
+.inv-card, .order-card, .emp-card,
+.customer-card, .record-card { padding: 18px 20px !important; }
+
+/* ── 8. Menu item height — consistent ── */
+.menu li {
+    padding: 11px 14px !important;
+    font-size: 13.5px !important;
+    border-radius: 12px !important;
+}
+
+/* ── 9. Badge sizes — consistent ── */
+.badge { padding: 4px 10px !important; font-size: 11px !important; border-radius: 8px !important; }
+.stock-badge { padding: 3px 8px !important; font-size: 10.5px !important; }
+
+/* ── 10. Section label spacing ── */
+.section-label { margin-bottom: 12px !important; margin-top: 22px !important; }
+.section-label:first-child { margin-top: 4px !important; }
+
+/* ── 11. Modal sheet consistent padding ── */
+.modal-sheet { padding: 26px 22px 36px !important; }
+.confirm-card { padding: 26px 22px !important; }
+
+            /* input-zoom-fix: iOS zoom prevention */
+        input, select, textarea { font-size: 16px !important; }
+    </style>
+    <link rel="stylesheet" href="animations.css">
+</head>
+<body>
+<div class="card">
+  <div id="formState">
+    <div class="logo-wrap"><img src="icons/icon-192.png" alt="Surjya Bakery Logo"></div>
+    <div class="shop-name">Surjya Bakery</div>
+    <div class="shop-sub">One-time Security Setup</div>
+    <div class="reset-sub">Ye page sirf <b>ek baar</b> chalana hai. Purane 4-digit PIN ki jagah<br>Admin ka naya 6-digit PIN (Firebase Login) banega.</div>
+
+    <div class="form-group" id="oldPinGroup">
+      <label class="form-label">Purana Admin PIN (4 digit)</label>
+      <input class="form-input" id="oldPin" type="password" maxlength="4" inputmode="numeric" autocomplete="off" placeholder="••••">
+    </div>
+    <div class="divider"></div>
+    <div class="form-group">
+      <label class="form-label">Admin Login ID (ya asli email)</label>
+      <input class="form-input" id="adminId" type="text" value="admin" autocapitalize="none" spellcheck="false" style="letter-spacing:0;">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Naya Admin PIN (6 digit)</label>
+      <input class="form-input" id="newPin" type="password" maxlength="6" inputmode="numeric" autocomplete="new-password" placeholder="••••••">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Confirm PIN</label>
+      <input class="form-input" id="confirmPin" type="password" maxlength="6" inputmode="numeric" autocomplete="new-password" placeholder="••••••">
+    </div>
+    <button class="btn-primary" id="submitBtn" onclick="runSetup()">Setup Karo</button>
+    <div class="message" id="message"></div>
+  </div>
+
+  <div class="success-state" id="successState">
+    <div class="success-icon">✅</div>
+    <div class="success-title">Setup Ho Gaya!</div>
+    <div class="success-sub" id="doneText">Ab login karo. Uske baad <b>firestore.rules</b> deploy karna mat bhoolna.</div>
+    <button class="btn-primary" onclick="location.replace('index.html')">Login Page Pe Jao</button>
+  </div>
+</div>
+
+<script>window.SB_PUBLIC_PAGE = true;</script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script src="auth.js"></script>
+<script>
+  firebase.initializeApp({
+    apiKey: "AIzaSyBjETFSgZsMDw1JRI0fIcUNMCMOHxBMaLA",
+    authDomain: "billingbuddy-551f9.firebaseapp.com",
+    projectId: "billingbuddy-551f9",
+    appId: "1:287026017084:web:aae879570ad706e5a2a439"
+  });
+  const auth = firebase.auth(), db = firebase.firestore();
+  const msgEl = document.getElementById("message");
+  const showMsg = (t, c) => { msgEl.textContent = t; msgEl.style.color = c; };
+  ["oldPin","newPin","confirmPin"].forEach(id => document.getElementById(id).addEventListener("input", e => { e.target.value = e.target.value.replace(/\D/g, ""); }));
+
+  async function runSetup() {
+    const oldPin = document.getElementById("oldPin").value.trim();
+    const idRaw  = document.getElementById("adminId").value.trim().toLowerCase();
+    const n = document.getElementById("newPin").value.trim();
+    const c = document.getElementById("confirmPin").value.trim();
+    if (!/^[a-z0-9._-]{3,30}$/.test(idRaw) && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(idRaw)) return showMsg("Login ID: 3-30 letters/numbers, ya asli email.", "#dc2626");
+    if (!/^\d{6}$/.test(n)) return showMsg("Naya PIN 6 digit ka hona chahiye.", "#dc2626");
+    if (n !== c)             return showMsg("Dono PIN match nahi kar rahe.", "#dc2626");
+
+    const btn = document.getElementById("submitBtn");
+    btn.disabled = true; btn.textContent = "Checking..."; showMsg("", "");
+    try {
+      // 1) Pehle se setup ho chuka hai?
+      try {
+        const b = await db.collection("meta").doc("bootstrapped").get();
+        if (b.exists) { btn.disabled = false; btn.textContent = "Setup Karo"; return showMsg("Setup pehle ho chuka hai. Login page use karo.", "#dc2626"); }
+      } catch (e) {
+        if (e.code === "permission-denied") { btn.disabled = false; btn.textContent = "Setup Karo"; return showMsg("Setup band hai (rules deploy ho chuke hain).", "#dc2626"); }
+        throw e;
+      }
+      // 2) Purana admin PIN verify (agar pehle se set tha)
+      const adminRef = db.collection("settings").doc("admin");
+      const snap = await adminRef.get();
+      const legacy = snap.exists ? String(snap.data().pin || "") : "";
+      if (legacy && oldPin !== legacy) { btn.disabled = false; btn.textContent = "Setup Karo"; return showMsg("Purana PIN galat hai.", "#dc2626"); }
+
+      // 3) Admin Auth account + users doc
+      btn.textContent = "Creating admin...";
+      const email = sbToEmail(idRaw);
+      const cred = await auth.createUserWithEmailAndPassword(email, n);
+      const uid = cred.user.uid;
+      const batch = db.batch();
+      batch.set(db.collection("users").doc(uid), { role: "admin", name: "Admin", loginId: idRaw, email, active: true, createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+      batch.set(db.collection("meta").doc("bootstrapped"), { uid, at: firebase.firestore.FieldValue.serverTimestamp() });
+      await batch.commit();
+
+      // 4) Purane plain-text PIN hata do (settings + employees)
+      btn.textContent = "Cleaning old PINs...";
+      const DEL = firebase.firestore.FieldValue.delete();
+      if (snap.exists) await adminRef.update({ pin: DEL, managerPin: DEL });
+      const emps = await db.collection("employees").get();
+      let removed = 0;
+      for (let i = 0; i < emps.docs.length; i += 400) {
+        const bt = db.batch();
+        emps.docs.slice(i, i + 400).forEach(d => { if (d.data().pin !== undefined) { bt.update(d.ref, { pin: DEL }); removed++; } });
+        await bt.commit();
+      }
+      await auth.signOut(); sbClearSession();
+      document.getElementById("doneText").innerHTML = "Admin ID: <b>" + idRaw + "</b><br>Purane PIN hata diye (" + removed + " staff ke bhi).<br>Staff/manager ke login Employees page se banao.<br><br>Ab <b>firestore.rules</b> deploy karna mat bhoolna.";
+      document.getElementById("formState").style.display = "none";
+      document.getElementById("successState").style.display = "block";
+    } catch (e) {
+      btn.disabled = false; btn.textContent = "Setup Karo";
+      if (e.code === "auth/email-already-in-use") showMsg("Ye ID pehle se bani hai. Firebase Console > Authentication me check karo.", "#dc2626");
+      else if (e.code === "auth/operation-not-allowed") showMsg("Firebase Console me Authentication > Email/Password enable karo.", "#dc2626");
+      else if (e.code === "permission-denied") showMsg("Permission denied. Rules abhi deploy mat karo, pehle setup chalao.", "#dc2626");
+      else showMsg("Error: " + (e.message || e.code), "#dc2626");
+    }
+  }
+</script>
+<script src="animations.js" defer></script>
+<script src="pwa-install.js" defer></script>
+</body>
+</html>

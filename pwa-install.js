@@ -37,11 +37,11 @@
     const banner = document.createElement("div");
     banner.id = "pwaInstallBanner";
     banner.style.cssText = `
-      position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 5000;
+      position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 1500;
       background: #1a1208; color: #f8f5f0; border-radius: 16px;
       padding: 14px 16px; display: flex; align-items: center; gap: 12px;
       box-shadow: 0 10px 34px rgba(0,0,0,0.28);
-      font-family: 'DM Sans', sans-serif; animation: pwaSlideUp 0.4s cubic-bezier(0.22,1,0.36,1);
+      font-family: 'Nunito', system-ui, sans-serif; animation: pwaSlideUp 0.4s cubic-bezier(0.22,1,0.36,1);
       max-width: 480px; margin: 0 auto;
     `;
 
@@ -74,7 +74,7 @@
     if (mode === "android") {
       const installBtn = document.createElement("button");
       installBtn.textContent = "Install";
-      installBtn.style.cssText = "background:#c8860a; color:#fff; border:none; padding:9px 16px; border-radius:10px; font-weight:800; font-size:12.5px; cursor:pointer; font-family:'DM Sans',sans-serif; flex-shrink:0;";
+      installBtn.style.cssText = "background:#c8860a; color:#fff; border:none; padding:9px 16px; border-radius:10px; font-weight:800; font-size:12.5px; cursor:pointer; font-family:'Nunito',system-ui,sans-serif; flex-shrink:0;";
       installBtn.onclick = async () => {
         if (!deferredPrompt) return;
         deferredPrompt.prompt();
@@ -133,3 +133,11 @@
 
   window.isPWAInstalled = isStandalone;
 })();
+
+
+/* ── Service Worker registration (original me kahin register nahi tha) ── */
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("./sw.js").catch(function (e) { console.warn("SW register failed:", e); });
+  });
+}

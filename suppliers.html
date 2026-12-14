@@ -1,15 +1,25 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>
+/* Surjya Bakery shared helpers (fix v3) */
+function esc(v){return String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
+function jsArg(v){return JSON.stringify(String(v==null?"":v)).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"\\u003c");}
+(function(){try{var r=localStorage.getItem("userRole");var p=location.pathname.split("/").pop();
+if(r==="staff"&&(p==="settings.html"||p==="employees.html"))location.replace("dashboard.html");}catch(e){}})();
+</script>
+<script src="auth.js"></script>
+
     <link rel="manifest" href="manifest.json">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no">
     <title>Suppliers - Surjya Bakery</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Sacramento&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
     <link rel="stylesheet" href="animations.css">
     <style>
         :root {
@@ -24,7 +34,7 @@
         * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
         html { overflow-x: hidden; overscroll-behavior-y: contain; }
         img, svg, table, video, canvas { max-width: 100%; }
-        body { background: var(--bg); color: var(--text); min-height: 100vh; font-family: 'DM Sans', sans-serif; overflow-x: hidden; }
+        body { background: var(--bg); color: var(--text); min-height: 100vh; font-family: var(--font-body,'Nunito',system-ui,sans-serif); overflow-x: hidden; }
         body.dark { --bg: #0f1117; --sidebar-bg: #1a1d27; --card-bg: #1a1d27; --border: #2a2d3a; --text: #f0ece4; --sub: #6b6558; --accent-light: #1e1a10; }
         .app { display: flex; height: 100vh; overflow: hidden; }
         .sidebar { width: var(--sidebar-w); background: var(--sidebar-bg); border-right: 1px solid var(--border); padding: 28px 16px; display: flex; flex-direction: column; position: fixed; height: 100%; z-index: 1000; left: 0; transition: left 0.4s cubic-bezier(0.4,0,0.2,1); }
@@ -38,14 +48,14 @@
         .menu li:hover { background: var(--border); color: var(--text); }
         .menu li.active { background: var(--accent); color: #fff; }
         .sidebar-footer { padding: 14px 8px 0; border-top: 1px solid var(--border); margin-top: 12px; }
-        .sidebar-footer button { width: 100%; padding: 11px; border-radius: 12px; border: none; background: var(--danger-bg); color: var(--danger); font-size: 13px; font-weight: 600; cursor: pointer; font-family: 'DM Sans', sans-serif; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .sidebar-footer button { width: 100%; padding: 11px; border-radius: 12px; border: none; background: var(--danger-bg); color: var(--danger); font-size: 13px; font-weight: 600; cursor: pointer; font-family: var(--font-body,'Nunito',system-ui,sans-serif); display: flex; align-items: center; justify-content: center; gap: 8px; }
         .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.2); opacity: 0; pointer-events: none; transition: 0.3s; z-index: 900; backdrop-filter: blur(4px); }
         .overlay.active { opacity: 1; pointer-events: all; }
         .content { flex: 1; margin-left: var(--sidebar-w); padding: 28px 28px 60px; overflow-y: auto; }
         .top-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; }
         .header-left { display: flex; align-items: center; gap: 14px; }
         #menuBtn { font-size: 20px; cursor: pointer; display: none; color: var(--text); }
-        .page-title { font-family: 'Playfair Display', serif; font-size: 22px; color: var(--text); }
+        .page-title { font-family: var(--font-head,'Sacramento',cursive); font-size: 22px; color: var(--text); }
         .page-sub { font-size: 12.5px; color: var(--sub); margin-top: 2px; }
         .icon-btn { width: 38px; height: 38px; border-radius: 11px; border: 1px solid var(--border); background: var(--card-bg); cursor: pointer; font-size: 15px; display: flex; align-items: center; justify-content: center; color: var(--text); }
 
@@ -72,19 +82,19 @@
         .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); backdrop-filter: blur(6px); display: none; align-items: flex-end; justify-content: center; z-index: 2000; }
         .modal-overlay.active { display: flex; }
         .modal-sheet { background: var(--card-bg); border-radius: 26px 26px 0 0; width: 100%; max-width: 560px; padding: 28px 24px 40px; border: 1px solid var(--border); max-height: 92vh; overflow-y: auto; }
-        .modal-title { font-family: 'Playfair Display', serif; font-size: 20px; margin-bottom: 20px; }
+        .modal-title { font-family: var(--font-head,'Sacramento',cursive); font-size: 20px; margin-bottom: 20px; }
         .form-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 14px; }
         .form-group label { font-size: 11px; font-weight: 700; color: var(--sub); text-transform: uppercase; letter-spacing: 0.5px; }
         .form-group { min-width: 0; }
-        .form-group input, .form-group select, .form-group textarea { width: 100%; min-width: 0; padding: 12px 14px; border: 1.5px solid var(--border); border-radius: 12px; background: var(--bg); color: var(--text); font-size: 14px; font-family: 'DM Sans', sans-serif; outline: none; }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; min-width: 0; padding: 12px 14px; border: 1.5px solid var(--border); border-radius: 12px; background: var(--bg); color: var(--text); font-size: 14px; font-family: var(--font-body,'Nunito',system-ui,sans-serif); outline: none; }
         .form-row { display: flex; gap: 10px; }
         .form-row .form-group { flex: 1; }
         .type-row { display: flex; gap: 10px; margin-bottom: 14px; }
-        .type-btn { flex: 1; padding: 12px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--bg); font-weight: 700; font-size: 13px; cursor: pointer; font-family: 'DM Sans', sans-serif; color: var(--sub); }
+        .type-btn { flex: 1; padding: 12px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--bg); font-weight: 700; font-size: 13px; cursor: pointer; font-family: var(--font-body,'Nunito',system-ui,sans-serif); color: var(--sub); }
         .type-btn.sel-purchase { background: var(--warn-bg); border-color: var(--warn); color: var(--warn); }
         .type-btn.sel-payment  { background: var(--success-bg); border-color: var(--success); color: var(--success); }
-        .btn-save { width: 100%; padding: 15px; border: none; border-radius: 14px; background: var(--accent); color: #fff; font-size: 15px; font-weight: 800; font-family: 'DM Sans', sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 6px; }
-        .btn-cancel-m { width: 100%; padding: 12px; margin-top: 8px; border: none; border-radius: 12px; background: transparent; color: var(--sub); font-size: 13px; font-weight: 600; cursor: pointer; font-family: 'DM Sans', sans-serif; }
+        .btn-save { width: 100%; padding: 15px; border: none; border-radius: 14px; background: var(--accent); color: #fff; font-size: 15px; font-weight: 800; font-family: var(--font-body,'Nunito',system-ui,sans-serif); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 6px; }
+        .btn-cancel-m { width: 100%; padding: 12px; margin-top: 8px; border: none; border-radius: 12px; background: transparent; color: var(--sub); font-size: 13px; font-weight: 600; cursor: pointer; font-family: var(--font-body,'Nunito',system-ui,sans-serif); }
 
         .detail-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); backdrop-filter: blur(6px); display: none; align-items: flex-end; justify-content: center; z-index: 2000; }
         .detail-overlay.active { display: flex; }
@@ -100,7 +110,7 @@
         .confirm-overlay.active { display: flex; }
         .confirm-card { background: var(--card-bg); padding: 28px; border-radius: 22px; width: 90%; max-width: 320px; text-align: center; }
         .confirm-btns { display: flex; gap: 10px; }
-        .conf-btn { flex: 1; padding: 12px; border-radius: 12px; border: none; font-weight: 700; cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: 13px; }
+        .conf-btn { flex: 1; padding: 12px; border-radius: 12px; border: none; font-weight: 700; cursor: pointer; font-family: var(--font-body,'Nunito',system-ui,sans-serif); font-size: 13px; }
         .conf-no  { background: var(--border); color: var(--text); }
         .conf-ok  { background: var(--danger); color: #fff; }
 
@@ -346,7 +356,7 @@
                 <div class="client-info">
                     <div class="client-avatar">${(sup.name||"?")[0].toUpperCase()}</div>
                     <div>
-                        <div class="client-name">${sup.name}</div>
+                        <div class="client-name">${esc(sup.name)}</div>
                         <div class="client-phone">${sup.phone ? "📱 " + sup.phone : "No phone"}</div>
                     </div>
                 </div>
@@ -411,7 +421,7 @@
                 <div class="txn-row">
                     <div>
                         <div style="font-size:13px; font-weight:700;">${e.type === "purchase" ? "🛒 Purchase" : "💰 Payment Made"}</div>
-                        <div style="font-size:11.5px; color:var(--sub);">${e.date || ""} ${e.note ? "· " + e.note : ""}</div>
+                        <div style="font-size:11.5px; color:var(--sub);">${esc(e.date || "")} ${e.note ? "· " + esc(e.note) : ""}</div>
                     </div>
                     <div style="display:flex; align-items:center; gap:10px;">
                         <span class="${e.type === 'purchase' ? 'amt-purchase' : 'amt-payment'}">${e.type === 'purchase' ? '+' : '−'}₹${parseFloat(e.amount).toFixed(2)}</span>
@@ -454,7 +464,7 @@
 
     function openLogout()    { document.getElementById("logoutModal").classList.add("active"); }
     function closeLogout()   { document.getElementById("logoutModal").classList.remove("active"); }
-    function confirmLogout() { localStorage.removeItem("loggedIn"); window.location.replace("index.html"); }
+    function confirmLogout() { sbLogout(); }
     function goPage(p)       { window.location.href = p; }
 </script>
 <script src="animations.js" defer></script>

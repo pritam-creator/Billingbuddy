@@ -1,15 +1,25 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>
+/* Surjya Bakery shared helpers (fix v3) */
+function esc(v){return String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
+function jsArg(v){return JSON.stringify(String(v==null?"":v)).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"\\u003c");}
+(function(){try{var r=localStorage.getItem("userRole");var p=location.pathname.split("/").pop();
+if(r==="staff"&&(p==="settings.html"||p==="employees.html"))location.replace("dashboard.html");}catch(e){}})();
+</script>
+<script src="auth.js"></script>
+
     <link rel="manifest" href="manifest.json">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no">
     <title>Staff - Surjya Bakery</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Sacramento&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
     <style>
         :root {
             --bg: #f8f5f0; --sidebar-bg: #ffffff; --card-bg: #ffffff;
@@ -24,7 +34,7 @@
         * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
         html { overflow-x: hidden; overscroll-behavior-y: contain; }
         img, svg, table, video, canvas { max-width: 100%; }
-        body { background: var(--bg); color: var(--text); min-height: 100vh; font-family: 'DM Sans', sans-serif; transition: background 0.3s, color 0.3s; overflow-x: hidden; }
+        body { background: var(--bg); color: var(--text); min-height: 100vh; font-family: var(--font-body,'Nunito',system-ui,sans-serif); transition: background 0.3s, color 0.3s; overflow-x: hidden; }
         body.dark { --bg: #0f1117; --sidebar-bg: #1a1d27; --card-bg: #1a1d27; --border: #2a2d3a; --text: #f0ece4; --sub: #6b6558; --accent-light: #1e1a10; }
 
         .app { display: flex; height: 100vh; overflow: hidden; }
@@ -42,7 +52,7 @@
         .menu li.active { background: var(--text); color: #fff; }
         body.dark .menu li.active { background: var(--accent); color: #fff; }
         .sidebar-footer { padding: 14px 8px 0; border-top: 1px solid var(--border); margin-top: 12px; }
-        .sidebar-footer button { width: 100%; padding: 11px; border-radius: 12px; border: none; background: var(--danger-bg); color: var(--danger); font-size: 13px; font-weight: 600; cursor: pointer; font-family: 'DM Sans', sans-serif; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .sidebar-footer button { width: 100%; padding: 11px; border-radius: 12px; border: none; background: var(--danger-bg); color: var(--danger); font-size: 13px; font-weight: 600; cursor: pointer; font-family: var(--font-body,'Nunito',system-ui,sans-serif); display: flex; align-items: center; justify-content: center; gap: 8px; }
 
         /* Content */
         .content { flex: 1; padding: 28px 36px 100px; margin-left: var(--sidebar-w); overflow-y: auto; }
@@ -51,12 +61,12 @@
         .top-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
         .header-left { display: flex; align-items: center; gap: 14px; }
         #menuBtn { font-size: 20px; cursor: pointer; display: none; color: var(--text); }
-        .page-title { font-family: 'Playfair Display', serif; font-size: 22px; color: var(--text); }
+        .page-title { font-family: var(--font-head,'Sacramento',cursive); font-size: 22px; color: var(--text); }
         .page-sub { font-size: 12px; color: var(--sub); margin-top: 3px; font-weight: 500; }
         .header-actions { display: flex; gap: 8px; }
         .icon-btn { width: 38px; height: 38px; border-radius: 11px; border: 1px solid var(--border); background: var(--card-bg); cursor: pointer; font-size: 15px; display: flex; align-items: center; justify-content: center; color: var(--text); transition: all 0.2s; }
         .icon-btn:hover { border-color: var(--accent); }
-        .btn-add-staff { padding: 10px 18px; border: none; border-radius: 12px; background: var(--accent); color: #fff; font-size: 13px; font-weight: 700; font-family: 'DM Sans', sans-serif; cursor: pointer; display: flex; align-items: center; gap: 7px; }
+        .btn-add-staff { padding: 10px 18px; border: none; border-radius: 12px; background: var(--accent); color: #fff; font-size: 13px; font-weight: 700; font-family: var(--font-body,'Nunito',system-ui,sans-serif); cursor: pointer; display: flex; align-items: center; gap: 7px; }
         .btn-add-staff:hover { opacity: 0.85; }
 
         /* Section label */
@@ -87,7 +97,7 @@
 
         /* Action buttons */
         .emp-actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
-        .act-btn { padding: 11px 8px; border-radius: 11px; border: none; font-size: 12px; font-weight: 700; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: opacity 0.2s; display: flex; align-items: center; justify-content: center; gap: 5px; }
+        .act-btn { padding: 11px 8px; border-radius: 11px; border: none; font-size: 12px; font-weight: 700; cursor: pointer; font-family: var(--font-body,'Nunito',system-ui,sans-serif); transition: opacity 0.2s; display: flex; align-items: center; justify-content: center; gap: 5px; }
         .act-btn:active { transform: scale(0.96); }
         .btn-attend-off { background: var(--success-bg); color: var(--success); }
         .btn-attend-on  { background: var(--border);     color: var(--sub); pointer-events: none; }
@@ -116,17 +126,17 @@
         .form-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
         .form-group label { font-size: 11px; font-weight: 700; color: var(--sub); text-transform: uppercase; letter-spacing: 0.7px; }
         .form-group { min-width: 0; }
-        .form-group input, .form-group select { width: 100%; min-width: 0; padding: 12px 14px; border-radius: 11px; border: 1.5px solid var(--border); background: var(--bg); color: var(--text); font-size: 14px; font-family: 'DM Sans', sans-serif; outline: none; transition: all 0.2s; }
+        .form-group input, .form-group select { width: 100%; min-width: 0; padding: 12px 14px; border-radius: 11px; border: 1.5px solid var(--border); background: var(--bg); color: var(--text); font-size: 14px; font-family: var(--font-body,'Nunito',system-ui,sans-serif); outline: none; transition: all 0.2s; }
         .form-group input:focus, .form-group select:focus { border-color: var(--accent); background: var(--accent-light); }
         .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-        .btn-submit { width: 100%; padding: 14px; border: none; border-radius: 13px; background: var(--text); color: #fff; font-size: 14px; font-weight: 700; font-family: 'DM Sans', sans-serif; cursor: pointer; margin-top: 6px; transition: opacity 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .btn-submit { width: 100%; padding: 14px; border: none; border-radius: 13px; background: var(--text); color: #fff; font-size: 14px; font-weight: 700; font-family: var(--font-body,'Nunito',system-ui,sans-serif); cursor: pointer; margin-top: 6px; transition: opacity 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px; }
         .btn-submit:hover { opacity: 0.85; }
         .btn-submit:disabled { opacity: 0.5; cursor: not-allowed; }
-        .btn-cancel-m { width: 100%; padding: 11px; border: none; border-radius: 12px; background: transparent; color: var(--sub); font-size: 13px; font-weight: 600; font-family: 'DM Sans', sans-serif; cursor: pointer; margin-top: 4px; }
+        .btn-cancel-m { width: 100%; padding: 11px; border: none; border-radius: 12px; background: transparent; color: var(--sub); font-size: 13px; font-weight: 600; font-family: var(--font-body,'Nunito',system-ui,sans-serif); cursor: pointer; margin-top: 4px; }
 
         /* Attendance type */
         .type-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
-        .type-btn { padding: 13px; border-radius: 12px; border: 2px solid var(--border); background: var(--bg); color: var(--sub); font-size: 13px; font-weight: 700; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all 0.2s; }
+        .type-btn { padding: 13px; border-radius: 12px; border: 2px solid var(--border); background: var(--bg); color: var(--sub); font-size: 13px; font-weight: 700; cursor: pointer; font-family: var(--font-body,'Nunito',system-ui,sans-serif); transition: all 0.2s; }
         .type-btn.sel-full { border-color: var(--success); background: var(--success-bg); color: var(--success); }
         .type-btn.sel-half { border-color: var(--warn);    background: var(--warn-bg);    color: var(--warn); }
 
@@ -137,7 +147,7 @@
         .confirm-card h3 { font-size: 16px; font-weight: 700; color: var(--text); margin-bottom: 8px; }
         .confirm-card p  { font-size: 13px; color: var(--sub); margin-bottom: 20px; }
         .confirm-btns { display: flex; gap: 10px; }
-        .conf-btn { flex: 1; padding: 12px; border-radius: 12px; border: none; font-weight: 700; cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: 13px; }
+        .conf-btn { flex: 1; padding: 12px; border-radius: 12px; border: none; font-weight: 700; cursor: pointer; font-family: var(--font-body,'Nunito',system-ui,sans-serif); font-size: 13px; }
         .conf-ok  { background: var(--danger); color: #fff; }
         .conf-no  { background: var(--border); color: var(--text); }
 
@@ -160,7 +170,7 @@
 ═══════════════════════════════════════════ */
 
 /* ── 1. Typography scale — standardize ── */
-.page-title, .welcome-msg { font-size: 21px !important; }
+.page-title, .welcome-msg { font-size: 30px !important; }
 .section-label { font-size: 11px !important; letter-spacing: 0.9px !important; }
 .card-info p, .stat-card p, .sum-stat p { font-size: 11px !important; letter-spacing: 0.5px !important; }
 .card-info h3, .stat-card h3 { font-size: 20px !important; }
@@ -236,10 +246,15 @@ select, .entry-input, .phone-input,
 /* ── 6. Input padding — consistent ── */
 input[type="text"], input[type="number"],
 input[type="tel"], input[type="password"],
-select, .entry-input, .search-wrap input {
+select, .entry-input {
     padding: 12px 14px !important;
     font-size: 14px !important;
 }
+/* icon wale search box: icon ke liye left padding bachao (pehle icon text ke upar aa jata tha) */
+.search-wrap input, .search-bar input { padding: 12px 14px 12px 40px !important; }
+/* chhote boxes (PIN / qty) me bada padding text kaat deta tha */
+input.pin-input { padding: 0 !important; font-size: 20px !important; }
+input.qty-input { padding: 0 4px !important; }
 
 /* ── 7. Card padding — consistent ── */
 .card { padding: 18px 20px !important; }
@@ -260,7 +275,8 @@ select, .entry-input, .search-wrap input {
 .stock-badge { padding: 3px 8px !important; font-size: 10.5px !important; }
 
 /* ── 10. Section label spacing ── */
-.section-label { margin-bottom: 12px !important; margin-top: 4px !important; }
+.section-label { margin-bottom: 12px !important; margin-top: 22px !important; }
+.section-label:first-child { margin-top: 4px !important; }
 
 /* ── 11. Modal sheet consistent padding ── */
 .modal-sheet { padding: 26px 22px 36px !important; }
@@ -338,16 +354,16 @@ select, .entry-input, .search-wrap input {
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;">
                 <div class="form-group" style="margin:0;">
                     <label>Worker</label>
-                    <select id="prodWorker" style="padding:11px 14px; border-radius:11px; border:1.5px solid var(--border); background:var(--bg); color:var(--text); font-size:14px; font-family:'DM Sans',sans-serif; outline:none;">
+                    <select id="prodWorker" style="padding:11px 14px; border-radius:11px; border:1.5px solid var(--border); background:var(--bg); color:var(--text); font-size:14px; font-family: var(--font-body,'Nunito',system-ui,sans-serif); outline:none;">
                         <option value="">Select Worker</option>
                     </select>
                 </div>
                 <div class="form-group" style="margin:0;">
                     <label>Task / Output</label>
-                    <input type="text" id="prodTask" placeholder="e.g. 50kg Biscuit" style="padding:11px 14px; border-radius:11px; border:1.5px solid var(--border); background:var(--bg); color:var(--text); font-size:14px; font-family:'DM Sans',sans-serif; outline:none;">
+                    <input type="text" id="prodTask" placeholder="e.g. 50kg Biscuit" style="padding:11px 14px; border-radius:11px; border:1.5px solid var(--border); background:var(--bg); color:var(--text); font-size:14px; font-family: var(--font-body,'Nunito',system-ui,sans-serif); outline:none;">
                 </div>
             </div>
-            <button onclick="logProduction()" style="padding:10px 18px; border:none; border-radius:11px; background:var(--accent); color:#fff; font-size:13px; font-weight:700; cursor:pointer; font-family:'DM Sans',sans-serif;">
+            <button onclick="logProduction()" style="padding:10px 18px; border:none; border-radius:11px; background:var(--accent); color:#fff; font-size:13px; font-weight:700; cursor:pointer; font-family: var(--font-body,'Nunito',system-ui,sans-serif);">
                 <i class="fa-solid fa-plus"></i> Log Production
             </button>
             <div id="prodList"></div>
@@ -381,8 +397,10 @@ select, .entry-input, .search-wrap input {
         </div>
         <div class="form-row">
             <div class="form-group">
-                <label>Login PIN (optional, 4-digit)</label>
-                <input type="text" id="newPin" placeholder="e.g. 4521" maxlength="4" inputmode="numeric">
+                <label>Login ID (optional, jaise: rahul)</label>
+                <input type="text" id="newLoginId" placeholder="a-z, 0-9 (3-20)" maxlength="20" autocapitalize="none" spellcheck="false">
+                <label style="margin-top:8px;">Login PIN (optional, 6-digit)</label>
+                <input type="password" id="newPin" placeholder="e.g. 482915" maxlength="6" inputmode="numeric" autocomplete="new-password">
             </div>
             <div class="form-group">
                 <label>Sales Commission (%)</label>
@@ -537,33 +555,74 @@ select, .entry-input, .search-wrap input {
 
     function calcCommission(emp) {
         if (!emp.commissionRate) return 0;
-        const ym = new Date().toISOString().slice(0, 7).replace("-", ""); // YYYYMM
+        const ym = new Date(Date.now() - new Date().getTimezoneOffset()*60000).toISOString().slice(0, 7).replace("-", ""); // YYYYMM
         const myOrders = allOrders.filter(o => o.soldBy === emp.id && String(o.dateRaw || "").startsWith(ym));
-        const myLive   = allLivesales.filter(o => o.soldBy === emp.id && String(o.dateRaw || "").startsWith(ym));
-        const total = myOrders.reduce((s, o) => s + parseFloat(o.total || 0), 0)
+        const myLive   = allLivesales.filter(o => o.soldBy === emp.id && String(o.dateRaw || "").replace(/-/g, "").startsWith(ym));   // livesales me date YYYY-MM-DD hoti hai
+        const total = myOrders.reduce((s, o) => s + sbSaleValue(o), 0)
                     + myLive.reduce((s, o) => s + parseFloat(o.total || 0), 0);
         return total * (parseFloat(emp.commissionRate) / 100);
+    }
+
+
+    // ── Staff/Manager login (Firebase Auth) ──
+    // Secondary app use hota hai taaki naya account banne par admin logout na ho.
+    async function createStaffLogin(empId, name, loginId, pin, role) {
+        if (localStorage.getItem("userRole") !== "admin") throw new Error("Sirf Admin login bana sakta hai.");
+        const id = String(loginId || "").trim().toLowerCase();
+        if (!/^[a-z0-9._-]{3,20}$/.test(id)) throw new Error("Login ID 3-20 characters (a-z, 0-9, . _ -) ka hona chahiye.");
+        if (!/^\d{6}$/.test(pin)) throw new Error("PIN 6 digit ka hona chahiye.");
+        const sec = firebase.apps.find(a => a.name === "secondary") || firebase.initializeApp(firebase.app().options, "secondary");
+        let uid;
+        try {
+            const cred = await sec.auth().createUserWithEmailAndPassword(sbToEmail(id), pin);
+            uid = cred.user.uid;
+        } catch (e) {
+            if (e.code === "auth/email-already-in-use") throw new Error("Ye Login ID pehle se use me hai.");
+            throw e;
+        } finally { try { await sec.auth().signOut(); } catch (_) {} }
+        const emp = employees.find(e => e.id === empId);
+        if (emp && emp.loginUid) await db.collection("users").doc(emp.loginUid).update({ active: false });
+        await db.collection("users").doc(uid).set({ role, name, empId, loginId: id, active: true,
+            createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+        await db.collection("employees").doc(empId).update({ loginId: id, loginUid: uid, loginRole: role });
+    }
+    async function removeStaffLogin(empId) {
+        const emp = employees.find(e => e.id === empId);
+        if (emp && emp.loginUid) await db.collection("users").doc(emp.loginUid).update({ active: false });
+        await db.collection("employees").doc(empId).update({
+            loginId: firebase.firestore.FieldValue.delete(), loginUid: firebase.firestore.FieldValue.delete(),
+            loginRole: firebase.firestore.FieldValue.delete() });
     }
 
     async function setPinCommission(id) {
         const emp = employees.find(e => e.id === id);
         if (!emp) return;
-        const newPin = prompt("Login PIN (4-digit, khaali chhodo hatane ke liye):", emp.pin || "");
-        if (newPin === null) return;
-        if (newPin && !/^\d{4}$/.test(newPin)) { alert("PIN 4 digit ka hona chahiye."); return; }
         const newRate = prompt("Sales Commission (%):", emp.commissionRate || 0);
         if (newRate === null) return;
-        const update = { commissionRate: parseFloat(newRate) || 0 };
-        if (newPin) update.pin = newPin;
-        else update.pin = firebase.firestore.FieldValue.delete();
-        try { await db.collection("employees").doc(id).update(update); }
-        catch(e) { alert(e.message); }
+        try {
+            await db.collection("employees").doc(id).update({ commissionRate: parseFloat(newRate) || 0 });
+            if (localStorage.getItem("userRole") !== "admin") return;
+            const cur = emp.loginId ? "Abhi login: " + emp.loginId + " (" + (emp.loginRole || "staff") + ")\n" : "Abhi koi login nahi hai.\n";
+            const act = prompt(cur + "1 = Naya login banao (PIN reset ke liye NAYA Login ID rakho, jaise rahul2; purana login band ho jayega)\n2 = Login band karo\nKhaali = kuch nahi", "");
+            if (act === "1") {
+                const lid  = prompt("Naya Login ID (a-z, 0-9, 3-20):", emp.loginId ? emp.loginId + "2" : "");
+                if (!lid) return;
+                const lpin = prompt("Naya PIN (6 digit):", "");
+                if (!lpin) return;
+                const role = (prompt("Role: staff ya manager", emp.loginRole || "staff") || "staff").trim().toLowerCase() === "manager" ? "manager" : "staff";
+                await createStaffLogin(id, emp.name, lid, lpin, role);
+                alert("Login ban gaya. ID: " + lid.trim().toLowerCase());
+            } else if (act === "2") {
+                await removeStaffLogin(id);
+                alert("Login band kar diya.");
+            }
+        } catch (e) { alert(e.message); }
     }
 
     db.collection("production").where("date", "==", todayStr).onSnapshot(snap => {
         const items = snap.docs.map(d => d.data());
         document.getElementById("prodList").innerHTML = items.length
-            ? items.map(p => `<div class="prod-entry"><b>${p.workerName}</b> — ${p.task} <span>${p.time || ""}</span></div>`).join("")
+            ? items.map(p => `<div class="prod-entry"><b>${esc(p.workerName)}</b> — ${esc(p.task)} <span>${esc(p.time || "")}</span></div>`).join("")
             : "";
     });
 
@@ -611,8 +670,8 @@ select, .entry-input, .search-wrap input {
                     <div style="display:flex; align-items:center; gap:12px;">
                         <div class="emp-avatar">${letter}</div>
                         <div>
-                            <div class="emp-name">${emp.name} ${emp.pin ? '<i class="fa-solid fa-key" style="font-size:10px; color:var(--sub);" title="Login enabled"></i>' : ''}</div>
-                            <div class="emp-wage">₹${wage}/day ${emp.phone ? "· " + emp.phone : ""}</div>
+                            <div class="emp-name">${esc(emp.name)} ${emp.loginId ? '<i class="fa-solid fa-key" style="font-size:10px; color:var(--sub);" title="Login: ${esc(emp.loginId)}"></i>' : ''}</div>
+                            <div class="emp-wage">₹${wage}/day ${emp.phone ? "· " + esc(emp.phone) : ""}</div>
                         </div>
                     </div>
                     <div style="display:flex; gap:10px; align-items:center;">
@@ -628,11 +687,11 @@ select, .entry-input, .search-wrap input {
                 </div>
                 <div class="emp-actions">
                     <button class="act-btn ${present ? 'btn-attend-on' : 'btn-attend-off'}"
-                        onclick="${present ? '' : `openAttendModal('${emp.id}', '${emp.name.replace(/'/g, "\\'")}')`}">
+                        onclick="${present ? '' : `openAttendModal('${emp.id}', ${jsArg(emp.name)})`}">
                         <i class="fa-solid ${present ? 'fa-check' : 'fa-calendar-day'}"></i>
                         ${present ? "Present ✓" : "Attendance"}
                     </button>
-                    <button class="act-btn btn-advance" onclick="openAdvModal('${emp.id}', '${emp.name.replace(/'/g, "\\'")}')">
+                    <button class="act-btn btn-advance" onclick="openAdvModal('${emp.id}', ${jsArg(emp.name)})">
                         <i class="fa-solid fa-hand-holding-dollar"></i> Advance
                     </button>
                     <button class="act-btn btn-settle" onclick="openSettleModal('${emp.id}', ${netDue})">
@@ -647,7 +706,7 @@ select, .entry-input, .search-wrap input {
         const sel = document.getElementById("prodWorker");
         const val = sel.value;
         sel.innerHTML = `<option value="">Select Worker</option>` +
-            employees.map(e => `<option value="${e.id}" data-name="${e.name}">${e.name}</option>`).join("");
+            employees.map(e => `<option value="${e.id}" data-name="${esc(e.name)}">${esc(e.name)}</option>`).join("");
         sel.value = val;
     }
 
@@ -716,6 +775,7 @@ select, .entry-input, .search-wrap input {
     function closeDeleteModal() { document.getElementById("deleteModal").classList.remove("active"); pendingDelete = null; }
     document.getElementById("deleteConfirmBtn").onclick = async () => {
         if (!pendingDelete) return;
+        try { const e = employees.find(x => x.id === pendingDelete); if (e && e.loginUid) await db.collection("users").doc(e.loginUid).update({ active: false }); } catch (_) {}
         await db.collection("employees").doc(pendingDelete).delete();
         closeDeleteModal();
     };
@@ -726,9 +786,12 @@ select, .entry-input, .search-wrap input {
         const wage  = parseFloat(document.getElementById("newWage").value) || 0;
         const phone = document.getElementById("newPhone").value.trim();
         const pin   = document.getElementById("newPin").value.trim();
+        const loginId = document.getElementById("newLoginId").value.trim();
         const commissionRate = parseFloat(document.getElementById("newCommission").value) || 0;
         if (!name) return alert("Naam daalna zaroori hai.");
-        if (pin && !/^\d{4}$/.test(pin)) return alert("PIN 4 digit ka hona chahiye.");
+        if ((pin || loginId) && localStorage.getItem("userRole") !== "admin") return alert("Login sirf Admin bana sakta hai.");
+        if ((pin || loginId) && !(pin && loginId)) return alert("Login ke liye ID aur 6-digit PIN dono daalo.");
+        if (pin && !/^\d{6}$/.test(pin)) return alert("PIN 6 digit ka hona chahiye.");
 
         const btn = document.getElementById("addEmpBtn");
         btn.disabled = true;
@@ -736,13 +799,17 @@ select, .entry-input, .search-wrap input {
 
         const empData = { name, wage, phone, advance: 0, attendance: [], commissionRate,
             createdAt: firebase.firestore.FieldValue.serverTimestamp() };
-        if (pin) empData.pin = pin;
-        await db.collection("employees").add(empData);
+        const ref = await db.collection("employees").add(empData);
+        if (pin && loginId) {
+            try { await createStaffLogin(ref.id, name, loginId, pin, "staff"); }
+            catch (e) { alert("Employee save ho gaya, par login nahi bana: " + e.message); }
+        }
 
         document.getElementById("newName").value  = "";
         document.getElementById("newWage").value  = "";
         document.getElementById("newPhone").value = "";
         document.getElementById("newPin").value   = "";
+        document.getElementById("newLoginId").value = "";
         document.getElementById("newCommission").value = "";
         btn.disabled = false;
         btn.innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> Save';
@@ -767,7 +834,7 @@ select, .entry-input, .search-wrap input {
     function closeAddModal() { document.getElementById("addModal").classList.remove("active"); }
     function openLogout()    { document.getElementById("logoutModal").classList.add("active"); }
     function closeLogout()   { document.getElementById("logoutModal").classList.remove("active"); }
-    function confirmLogout() { localStorage.removeItem("loggedIn"); window.location.replace("index.html"); }
+    function confirmLogout() { sbLogout(); }
     function goPage(p)       { window.location.href = p; }
     window.onerror = (m, s, l) => console.error(m, s, l);
 </script>

@@ -1,15 +1,25 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>
+/* Surjya Bakery shared helpers (fix v3) */
+function esc(v){return String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
+function jsArg(v){return JSON.stringify(String(v==null?"":v)).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"\\u003c");}
+(function(){try{var r=localStorage.getItem("userRole");var p=location.pathname.split("/").pop();
+if(r==="staff"&&(p==="settings.html"||p==="employees.html"))location.replace("dashboard.html");}catch(e){}})();
+</script>
+<script src="auth.js"></script>
+
     <link rel="manifest" href="manifest.json">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0">
     <title>Live Sale - Surjya Bakery</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Sacramento&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
     <style>
         :root {
             --bg: #f8f5f0; --sidebar-bg: #ffffff; --card-bg: #ffffff;
@@ -24,7 +34,7 @@
         * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
         html { overflow-x: hidden; overscroll-behavior-y: contain; }
         img, svg, table, video, canvas { max-width: 100%; }
-        body { background: var(--bg); color: var(--text); min-height: 100vh; font-family: 'DM Sans', sans-serif; transition: background 0.3s, color 0.3s; overflow-x: hidden; }
+        body { background: var(--bg); color: var(--text); min-height: 100vh; font-family: var(--font-body,'Nunito',system-ui,sans-serif); transition: background 0.3s, color 0.3s; overflow-x: hidden; }
         body.dark { --bg: #0f1117; --sidebar-bg: #1a1d27; --card-bg: #1a1d27; --border: #2a2d3a; --text: #f0ece4; --sub: #6b6558; --accent-light: #1e1a10; }
 
         .app { display: flex; height: 100vh; overflow: hidden; }
@@ -42,7 +52,7 @@
         .menu li.active { background: #dc2626; color: #fff; }
         body.dark .menu li.active { background: #dc2626; color: #fff; }
         .sidebar-footer { padding: 14px 8px 0; border-top: 1px solid var(--border); margin-top: 12px; }
-        .sidebar-footer button { width: 100%; padding: 11px; border-radius: 12px; border: none; background: var(--danger-bg); color: var(--danger); font-size: 13px; font-weight: 600; cursor: pointer; font-family: 'DM Sans', sans-serif; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .sidebar-footer button { width: 100%; padding: 11px; border-radius: 12px; border: none; background: var(--danger-bg); color: var(--danger); font-size: 13px; font-weight: 600; cursor: pointer; font-family: var(--font-body,'Nunito',system-ui,sans-serif); display: flex; align-items: center; justify-content: center; gap: 8px; }
 
         /* Content */
         .content { flex: 1; padding: 28px 36px 120px; margin-left: var(--sidebar-w); overflow-y: auto; }
@@ -51,7 +61,7 @@
         .top-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
         .header-left { display: flex; align-items: center; gap: 14px; }
         #menuBtn { font-size: 20px; cursor: pointer; display: none; color: var(--text); }
-        .page-title { font-family: 'Playfair Display', serif; font-size: 22px; color: var(--text); display: flex; align-items: center; gap: 8px; }
+        .page-title { font-family: var(--font-head,'Sacramento',cursive); font-size: 22px; color: var(--text); display: flex; align-items: center; gap: 8px; }
         .live-dot { width: 9px; height: 9px; background: #dc2626; border-radius: 50%; animation: blink 1.2s ease-in-out infinite; flex-shrink: 0; }
         @keyframes blink { 0%,100% { opacity:1; } 50% { opacity:0.2; } }
         .page-sub { font-size: 12px; color: var(--sub); margin-top: 3px; font-weight: 500; }
@@ -71,18 +81,18 @@
         /* Customer selector */
         .cust-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 16px; padding: 14px 18px; margin-bottom: 16px; display: flex; align-items: center; gap: 12px; }
         .cust-card label { font-size: 12px; font-weight: 700; color: var(--sub); text-transform: uppercase; letter-spacing: 0.5px; white-space: nowrap; display: flex; align-items: center; gap: 6px; }
-        #custSelect { flex: 1; padding: 9px 12px; border: 1.5px solid var(--border); border-radius: 11px; background: var(--bg); color: var(--text); font-size: 14px; font-family: 'DM Sans', sans-serif; outline: none; }
+        #custSelect { flex: 1; padding: 9px 12px; border: 1.5px solid var(--border); border-radius: 11px; background: var(--bg); color: var(--text); font-size: 14px; font-family: var(--font-body,'Nunito',system-ui,sans-serif); outline: none; }
         #custSelect:focus { border-color: var(--accent); }
 
         /* Search */
         .search-wrap { position: relative; margin-bottom: 14px; }
         .search-wrap i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--sub); font-size: 13px; }
-        .search-wrap input { width: 100%; padding: 12px 14px 12px 40px; border-radius: 13px; border: 1.5px solid var(--border); background: var(--card-bg); color: var(--text); font-size: 14px; font-family: 'DM Sans', sans-serif; outline: none; }
+        .search-wrap input { width: 100%; padding: 12px 14px 12px 40px; border-radius: 13px; border: 1.5px solid var(--border); background: var(--card-bg); color: var(--text); font-size: 14px; font-family: var(--font-body,'Nunito',system-ui,sans-serif); outline: none; }
         .search-wrap input:focus { border-color: var(--accent); }
 
         /* Category chips */
         .cat-scroll { display: flex; gap: 7px; overflow-x: auto; scrollbar-width: none; padding-bottom: 14px; -webkit-overflow-scrolling: touch; }
-        .cat-chip { padding: 7px 16px; border-radius: 100px; background: var(--card-bg); border: 1.5px solid var(--border); font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; color: var(--sub); transition: all 0.18s; font-family: 'DM Sans', sans-serif; }
+        .cat-chip { padding: 7px 16px; border-radius: 100px; background: var(--card-bg); border: 1.5px solid var(--border); font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; color: var(--sub); transition: all 0.18s; font-family: var(--font-body,'Nunito',system-ui,sans-serif); }
         .cat-chip.active { background: var(--text); color: #fff; border-color: var(--text); }
 
         /* Item grid */
@@ -120,7 +130,7 @@
         .ci-total { font-size: 14px; font-weight: 800; color: var(--accent); min-width: 52px; text-align: right; }
         .qty-ctrl { display: flex; align-items: center; gap: 6px; }
         .qb { width: 28px; height: 28px; border: 1.5px solid var(--border); border-radius: 8px; background: var(--bg); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 13px; }
-        .qi { width: 38px; height: 28px; border: 1.5px solid var(--border); border-radius: 8px; text-align: center; font-size: 13px; font-weight: 800; background: var(--card-bg); color: var(--text); font-family: 'DM Sans', sans-serif; outline: none; }
+        .qi { width: 38px; height: 28px; border: 1.5px solid var(--border); border-radius: 8px; text-align: center; font-size: 13px; font-weight: 800; background: var(--card-bg); color: var(--text); font-family: var(--font-body,'Nunito',system-ui,sans-serif); outline: none; }
 
         .cart-footer { padding: 14px 20px 20px; border-top: 1px solid var(--border); }
         .total-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 2px; }
@@ -129,12 +139,12 @@
         .item-count-txt { font-size: 11px; color: var(--sub); margin-bottom: 14px; }
 
         .pay-mode { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 14px; }
-        .pm-btn { padding: 9px 4px; border: 1.5px solid var(--border); border-radius: 11px; background: var(--bg); font-size: 12px; font-weight: 700; cursor: pointer; font-family: 'DM Sans', sans-serif; color: var(--sub); text-align: center; }
+        .pm-btn { padding: 9px 4px; border: 1.5px solid var(--border); border-radius: 11px; background: var(--bg); font-size: 12px; font-weight: 700; cursor: pointer; font-family: var(--font-body,'Nunito',system-ui,sans-serif); color: var(--sub); text-align: center; }
         .pm-btn.active { border-color: var(--accent); background: var(--accent-light); color: var(--accent); }
 
-        .btn-record { width: 100%; padding: 15px; border: none; border-radius: 14px; background: #dc2626; color: #fff; font-size: 15px; font-weight: 800; font-family: 'DM Sans', sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .btn-record { width: 100%; padding: 15px; border: none; border-radius: 14px; background: #dc2626; color: #fff; font-size: 15px; font-weight: 800; font-family: var(--font-body,'Nunito',system-ui,sans-serif); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
         .btn-record:disabled { opacity: 0.4; cursor: not-allowed; }
-        .btn-clear { width: 100%; padding: 10px; border: none; border-radius: 11px; background: transparent; color: var(--sub); font-size: 12.5px; font-weight: 600; cursor: pointer; margin-top: 6px; font-family: 'DM Sans', sans-serif; }
+        .btn-clear { width: 100%; padding: 10px; border: none; border-radius: 11px; background: transparent; color: var(--sub); font-size: 12.5px; font-weight: 600; cursor: pointer; margin-top: 6px; font-family: var(--font-body,'Nunito',system-ui,sans-serif); }
 
         /* Flash */
         .flash { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: var(--success); color: #fff; padding: 12px 26px; border-radius: 12px; font-size: 14px; font-weight: 700; z-index: 9999; opacity: 0; pointer-events: none; transition: opacity 0.3s; white-space: nowrap; }
@@ -151,7 +161,7 @@
         .confirm-card h3 { font-size: 16px; font-weight: 700; color: var(--text); margin-bottom: 8px; }
         .confirm-card p  { font-size: 13px; color: var(--sub); margin-bottom: 20px; }
         .confirm-btns { display: flex; gap: 10px; }
-        .conf-btn { flex: 1; padding: 12px; border-radius: 12px; border: none; font-weight: 700; cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: 13px; }
+        .conf-btn { flex: 1; padding: 12px; border-radius: 12px; border: none; font-weight: 700; cursor: pointer; font-family: var(--font-body,'Nunito',system-ui,sans-serif); font-size: 13px; }
         .conf-ok  { background: var(--danger); color: #fff; }
         .conf-no  { background: var(--border); color: var(--text); }
 
@@ -345,7 +355,7 @@
     // Date
     const now = new Date();
     const todayStr = now.toLocaleDateString("en-GB");
-    const todayRaw = now.toISOString().split("T")[0];
+    const todayRaw = new Date(now.getTime() - now.getTimezoneOffset()*60000).toISOString().split("T")[0];
     document.getElementById("dateLabel").innerText = now.toLocaleDateString("en-GB", { weekday:"long", day:"numeric", month:"long" });
 
     // State
@@ -375,7 +385,7 @@
         customers = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         const sel = document.getElementById("custSelect");
         sel.innerHTML = '<option value="">— Walk-in —</option>' +
-            customers.map(c => `<option value="${c.id}">${c.name}</option>`).join("");
+            customers.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join("");
     });
 
     function onCustomerChange() {
@@ -409,9 +419,9 @@
             const price = (selectedCust && item.customerPrice) ? item.customerPrice : item.price;
             const cartItem = cart.find(c => c.id === item.id);
             const qty = cartItem ? cartItem.qty : 0;
-            return `<div class="item-tile ${qty>0?'added':''}" onclick="addToCart('${item.id}','${item.name.replace(/'/g,"\\'")}',${price})">
+            return `<div class="item-tile ${qty>0?'added':''}" onclick="addToCart('${item.id}',${jsArg(item.name)},${price})">
                 ${qty > 0 ? `<div class="tile-badge">${qty}</div>` : ""}
-                <div class="tile-name">${item.name}</div>
+                <div class="tile-name">${esc(item.name)}</div>
                 <div class="tile-price">₹${price}</div>
             </div>`;
         }).join("");
@@ -449,7 +459,7 @@
         el.innerHTML = cart.map(item => `
             <div class="cart-item">
                 <div>
-                    <div class="ci-name">${item.name}</div>
+                    <div class="ci-name">${esc(item.name)}</div>
                     <div class="ci-price">₹${item.price} each</div>
                 </div>
                 <div class="ci-right">
@@ -514,6 +524,7 @@
                 timestamp:  firebase.firestore.FieldValue.serverTimestamp()
             });
 
+            sbDeductStock(cart);
             await db.collection("cashflow").add({
                 title:     `Live Sale (${payMode})${custName?" — "+custName:""} — ${cart.map(i=>i.name).join(", ")}`,
                 amount:    total,
@@ -541,7 +552,7 @@
 
     function openLogout()    { document.getElementById("logoutModal").classList.add("active"); }
     function closeLogout()   { document.getElementById("logoutModal").classList.remove("active"); }
-    function confirmLogout() { localStorage.removeItem("loggedIn"); window.location.replace("index.html"); }
+    function confirmLogout() { sbLogout(); }
     function goPage(p)       { window.location.href = p; }
     window.onerror = (m,s,l) => console.error(m,s,l);
 </script>

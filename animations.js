@@ -1,48 +1,76 @@
 /* ═══════════════════════════════════════════
-   SURJYA BAKERY — Bakery Animation JS 🍞
+   SURJYA BAKERY — Chai & Biscuit Animation JS ☕🍪
 ═══════════════════════════════════════════ */
 
 (function () {
   'use strict';
 
-  /* ── 1. Bakery Loader (bread rising) ── */
+  /* ── 1. Chai + Biscuit Loader ── */
+  const CHAI_SVG = `
+    <svg class="chai-scene" viewBox="0 -16 132 148" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <clipPath id="cbGlass"><path d="M30 44 L102 44 L94 106 Q93 112 87 112 L45 112 Q39 112 38 106 Z"/></clipPath>
+      </defs>
+      <!-- saucer -->
+      <ellipse cx="66" cy="116" rx="46" ry="7" fill="#eadfcd" stroke="#cdb792" stroke-width="1.5"/>
+      <!-- steam -->
+      <path class="cb-steam s1" d="M48 38 q-6 -8 0 -15 t0 -15" fill="none" stroke="#c9a97c" stroke-width="3" stroke-linecap="round"/>
+      <path class="cb-steam s2" d="M84 38 q-6 -8 0 -15 t0 -15" fill="none" stroke="#c9a97c" stroke-width="3" stroke-linecap="round"/>
+      <path class="cb-steam s3" d="M66 34 q-6 -8 0 -15 t0 -15" fill="none" stroke="#d8c0a0" stroke-width="3" stroke-linecap="round"/>
+      <!-- biscuit (glass ke peeche, chai ke upar se dikhta hai) -->
+      <g class="cb-biscuit">
+        <rect x="55" y="12" width="22" height="48" rx="5" fill="#e6b865" stroke="#b9822f" stroke-width="1.6"/>
+        <rect x="58" y="15" width="16" height="42" rx="3" fill="none" stroke="#f3d79a" stroke-width="1"/>
+        <g fill="#b9822f">
+          <circle cx="62" cy="22" r="1.5"/><circle cx="70" cy="22" r="1.5"/>
+          <circle cx="62" cy="31" r="1.5"/><circle cx="70" cy="31" r="1.5"/>
+          <circle cx="62" cy="40" r="1.5"/><circle cx="70" cy="40" r="1.5"/>
+          <circle cx="62" cy="49" r="1.5"/><circle cx="70" cy="49" r="1.5"/>
+        </g>
+      </g>
+      <!-- crumbs -->
+      <circle class="cb-crumb c1" cx="60" cy="52" r="1.8" fill="#e6b865"/>
+      <circle class="cb-crumb c2" cx="68" cy="54" r="1.5" fill="#d9a54c"/>
+      <circle class="cb-crumb c3" cx="74" cy="52" r="1.7" fill="#e6b865"/>
+      <!-- chai -->
+      <g clip-path="url(#cbGlass)">
+        <g class="cb-wave-b"><path d="M-60 60 q15 -6 30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 V120 H-60 Z" fill="#d98a3a" opacity=".7"/></g>
+        <g class="cb-wave-a"><path d="M-60 62 q15 -6 30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 V120 H-60 Z" fill="#a85a17" opacity=".86"/></g>
+        <ellipse class="cb-ripple r1" cx="66" cy="62" rx="9" ry="2" fill="none" stroke="#f6dcae" stroke-width="1.4"/>
+        <ellipse class="cb-ripple r2" cx="66" cy="62" rx="9" ry="2" fill="none" stroke="#f6dcae" stroke-width="1.1"/>
+      </g>
+      <!-- glass -->
+      <path d="M30 44 L102 44 L94 106 Q93 112 87 112 L45 112 Q39 112 38 106 Z" fill="rgba(255,255,255,0.14)" stroke="#8a6a43" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M38 52 L43 102" stroke="#fff" stroke-opacity=".55" stroke-width="2.4" stroke-linecap="round"/>
+    </svg>`;
+
   function injectLoader() {
     const loader = document.createElement('div');
     loader.className = 'bakery-loader';
     loader.id = 'bakeryLoader';
-    loader.innerHTML = `
-      <div class="bread-loader">
-        <div class="steam steam-1"></div>
-        <div class="steam steam-2"></div>
-        <div class="steam steam-3"></div>
-        <div class="bread-body">
-          <div class="bread-shine"></div>
-        </div>
-      </div>
+    loader.innerHTML = CHAI_SVG + `
       <div class="loader-text">
-        Baking
+        <span class="loader-script">Chai-biscuit ready ho rahi hai</span>
         <div class="loader-dot"></div>
         <div class="loader-dot"></div>
         <div class="loader-dot"></div>
       </div>`;
     document.body.prepend(loader);
 
-    // Hide after page is ready
-    window.addEventListener('load', () => {
-      setTimeout(() => {
-        loader.classList.add('hide');
-        setTimeout(() => loader.remove(), 450);
-      }, 600);
-    });
-    // Fallback
-    setTimeout(() => {
+    let done = false;
+    const hide = () => {
+      if (done) return; done = true;
       loader.classList.add('hide');
       setTimeout(() => loader.remove(), 450);
-    }, 2200);
+    };
+    // Page ready hone par bhi ek pura dip dikhne do (~1.2s), warna loader jhalak ban ke reh jata hai
+    window.addEventListener('load', () => setTimeout(hide, 1100));
+    // Fallback
+    setTimeout(hide, 2800);
   }
 
-  /* ── 2. Flour particles on load ── */
-  const BAKERY_EMOJIS = ['🍞', '🥐', '🧁', '🍩', '🥖', '🎂', '🍪', '🧇'];
+  /* ── 2. Chai & biscuit particles on load ── */
+  const BAKERY_EMOJIS = ['☕', '🍪', '☕', '🍪', '🫖'];
   function spawnFlourParticles() {
     const count = 8;
     for (let i = 0; i < count; i++) {
@@ -75,6 +103,9 @@
     });
   });
 
+  // Back button / bfcache se wapas aane par page 'page-exit' me atka rehta tha (blank screen)
+  window.addEventListener('pageshow', () => document.body.classList.remove('page-exit'));
+
   /* ── 4. Warm button ripple ── */
   function addRipple(e) {
     const btn    = e.currentTarget;
@@ -104,9 +135,9 @@
     });
   }
 
-  /* ── 5. Bread emoji burst on sale ── */
+  /* ── 5. Chai & biscuit burst on sale ── */
   function breadBurst(x, y) {
-    const emojis = ['🍞', '✅', '🥐', '💰', '🎉'];
+    const emojis = ['☕', '✅', '🍪', '💰', '🎉'];
     emojis.forEach((emoji, i) => {
       const el = document.createElement('div');
       el.className = 'emoji-burst';
@@ -182,6 +213,8 @@
       '.delivery-card', '.client-card'
     ];
     document.querySelectorAll(selectors.join(',')).forEach((el, i) => {
+      if (el.dataset.reveal) return;   // pehle se handle ho chuka
+      el.dataset.reveal = '1';
       el.style.animationPlayState = 'paused';
       el.style.animationDelay    = `${Math.min(i * 0.06, 0.4)}s`;
       observer.observe(el);

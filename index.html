@@ -1,12 +1,20 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>
+/* Surjya Bakery shared helpers (fix v3) */
+function esc(v){return String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
+function jsArg(v){return JSON.stringify(String(v==null?"":v)).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"\\u003c");}
+(function(){try{var r=localStorage.getItem("userRole");var p=location.pathname.split("/").pop();
+if(r==="staff"&&(p==="settings.html"||p==="employees.html"))location.replace("dashboard.html");}catch(e){}})();
+</script>
+
   <link rel="manifest" href="manifest.json">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>Login - Surjya Bakery</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Sacramento&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -35,7 +43,7 @@
       background-image:
         radial-gradient(ellipse at 20% 20%, rgba(200,134,10,0.07) 0%, transparent 60%),
         radial-gradient(ellipse at 80% 80%, rgba(200,134,10,0.05) 0%, transparent 60%);
-      font-family: 'DM Sans', sans-serif;
+      font-family: var(--font-body,'Nunito',system-ui,sans-serif);
       padding: 20px; overflow-x: hidden; }
 
     /* ── Card ── */
@@ -73,7 +81,7 @@
     }
 
     .shop-name {
-      font-family: 'Playfair Display', serif;
+      font-family: var(--font-head,'Sacramento',cursive);
       font-size: 22px;
       color: var(--text);
       margin-bottom: 4px;
@@ -112,7 +120,7 @@
       text-align: center;
       font-size: 22px;
       font-weight: 700;
-      font-family: 'DM Sans', sans-serif;
+      font-family: var(--font-body,'Nunito',system-ui,sans-serif);
       outline: none;
       background: var(--input-bg);
       color: var(--text);
@@ -157,7 +165,7 @@
       color: #fff;
       font-size: 14px;
       font-weight: 600;
-      font-family: 'DM Sans', sans-serif;
+      font-family: var(--font-body,'Nunito',system-ui,sans-serif);
       cursor: pointer;
       transition: all 0.2s;
       letter-spacing: 0.3px;
@@ -238,7 +246,7 @@
     .login-section.hidden { display: none; }
 
     .reset-title {
-      font-family: 'Playfair Display', serif;
+      font-family: var(--font-head,'Sacramento',cursive);
       font-size: 18px;
       color: var(--text);
       margin-bottom: 6px;
@@ -258,7 +266,7 @@
       background: var(--input-bg);
       padding: 0 16px;
       font-size: 15px;
-      font-family: 'DM Sans', sans-serif;
+      font-family: var(--font-body,'Nunito',system-ui,sans-serif);
       color: var(--text);
       margin-bottom: 10px;
       outline: none;
@@ -298,7 +306,7 @@
 ═══════════════════════════════════════════ */
 
 /* ── 1. Typography scale — standardize ── */
-.page-title, .welcome-msg { font-size: 21px !important; }
+.page-title, .welcome-msg { font-size: 30px !important; }
 .section-label { font-size: 11px !important; letter-spacing: 0.9px !important; }
 .card-info p, .stat-card p, .sum-stat p { font-size: 11px !important; letter-spacing: 0.5px !important; }
 .card-info h3, .stat-card h3 { font-size: 20px !important; }
@@ -374,10 +382,15 @@ select, .entry-input, .phone-input,
 /* ── 6. Input padding — consistent ── */
 input[type="text"], input[type="number"],
 input[type="tel"], input[type="password"],
-select, .entry-input, .search-wrap input {
+select, .entry-input {
     padding: 12px 14px !important;
     font-size: 14px !important;
 }
+/* icon wale search box: icon ke liye left padding bachao (pehle icon text ke upar aa jata tha) */
+.search-wrap input, .search-bar input { padding: 12px 14px 12px 40px !important; }
+/* chhote boxes (PIN / qty) me bada padding text kaat deta tha */
+input.pin-input { padding: 0 !important; font-size: 20px !important; }
+input.qty-input { padding: 0 4px !important; }
 
 /* ── 7. Card padding — consistent ── */
 .card { padding: 18px 20px !important; }
@@ -398,7 +411,8 @@ select, .entry-input, .search-wrap input {
 .stock-badge { padding: 3px 8px !important; font-size: 10.5px !important; }
 
 /* ── 10. Section label spacing ── */
-.section-label { margin-bottom: 12px !important; margin-top: 4px !important; }
+.section-label { margin-bottom: 12px !important; margin-top: 22px !important; }
+.section-label:first-child { margin-top: 4px !important; }
 
 /* ── 11. Modal sheet consistent padding ── */
 .modal-sheet { padding: 26px 22px 36px !important; }
@@ -406,77 +420,67 @@ select, .entry-input, .search-wrap input {
 
             /* input-zoom-fix: iOS zoom prevention */
         input, select, textarea { font-size: 16px !important; }
-    </style>
+    
+    /* 6-digit PIN + ID field */
+    .pin-container { gap: 8px; }
+    .pin-input { width: auto; flex: 1 1 0; min-width: 0; max-width: 44px; height: 54px; font-size: 20px; border-radius: 12px; }
+    .id-input { width: 100%; padding: 14px 16px; margin-bottom: 18px; border-radius: 14px; border: 1.5px solid var(--border);
+      background: var(--input-bg); color: var(--text); font-size: 15px; font-family: var(--font-body,'Nunito',system-ui,sans-serif); outline: none; text-align: center; }
+    .id-input:focus { border-color: var(--accent); background: #fff; box-shadow: 0 0 0 3px rgba(200,134,10,0.12); }
+    .link-row { display:flex; justify-content:center; gap:18px; flex-wrap:wrap; margin-top: 6px; }
+  </style>
     <link rel="stylesheet" href="animations.css">
 </head>
 <body>
-
 <!-- Login Card -->
 <div class="card">
-
-  <!-- LOGIN SECTION -->
   <div class="login-section" id="loginSection">
     <div class="logo-wrap">
-      <img src="https://raw.githubusercontent.com/pritam-creator/billingbuddy-assets/refs/heads/main/Untitled.png" alt="Surjya Bakery Logo">
+      <img src="icons/icon-192.png" alt="Surjya Bakery Logo">
     </div>
     <div class="shop-name">Surjya Bakery</div>
     <div class="shop-sub">Point of Sale</div>
 
-    <div class="pin-label">Enter your PIN</div>
+    <div class="pin-label">Login ID</div>
+    <input class="id-input" id="loginId" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="admin  /  manager  /  staff ID">
+
+    <div class="pin-label">Enter your 6-digit PIN</div>
     <div class="pin-container" id="pinContainer">
       <input maxlength="1" class="pin-input" type="password" inputmode="numeric" autocomplete="off">
       <input maxlength="1" class="pin-input" type="password" inputmode="numeric" autocomplete="off">
       <input maxlength="1" class="pin-input" type="password" inputmode="numeric" autocomplete="off">
       <input maxlength="1" class="pin-input" type="password" inputmode="numeric" autocomplete="off">
+      <input maxlength="1" class="pin-input" type="password" inputmode="numeric" autocomplete="off">
+      <input maxlength="1" class="pin-input" type="password" inputmode="numeric" autocomplete="off">
     </div>
-
     <button class="btn-primary" id="loginBtn">Unlock Dashboard</button>
-
     <div class="message" id="message"></div>
 
-    <!-- Attempt dots -->
     <div class="attempts-wrap" id="attemptsWrap">
       <div class="attempt-dot" id="dot1"></div>
       <div class="attempt-dot" id="dot2"></div>
       <div class="attempt-dot" id="dot3"></div>
     </div>
-
-    <!-- Lockout box -->
     <div class="lockout-box" id="lockoutBox">
       🔒 Too many wrong attempts. Try again in <span id="countdown">30</span>s
     </div>
-
-    <span class="change-pin-link" onclick="showReset()">🔑 Change PIN</span>
+    <div class="link-row">
+      <a class="change-pin-link" href="reset-pin.html">🔑 Change PIN</a>
+      <span class="change-pin-link" onclick="forgotPin()">❓ PIN bhool gaye?</span>
+    </div>
   </div>
-
-  <!-- RESET SECTION -->
-  <div class="reset-section" id="resetSection">
-    <div class="reset-title">Change PIN</div>
-    <div class="reset-sub">Enter current PIN and set a new one</div>
-
-    <input type="password" id="oldPin" class="reset-input" maxlength="4" placeholder="Current PIN (4 digits)" inputmode="numeric" autocomplete="off">
-    <input type="password" id="newPin" class="reset-input" maxlength="4" placeholder="New PIN (4 digits)" inputmode="numeric" autocomplete="off">
-    <input type="password" id="confirmPin" class="reset-input" maxlength="4" placeholder="Confirm New PIN" inputmode="numeric" autocomplete="off">
-
-    <button class="btn-primary" id="resetBtn">Update PIN</button>
-
-    <div class="message" id="resetMessage"></div>
-
-    <span class="change-pin-link" onclick="showLogin()">← Back to Login</span>
-  </div>
-
 </div>
 
-<!-- Transition Overlay -->
 <div class="transition-overlay" id="transitionOverlay">
-  <img src="https://raw.githubusercontent.com/pritam-creator/billingbuddy-assets/refs/heads/main/Untitled.png" style="width:60px; border-radius:14px; opacity:0.6; animation: pulse 1s ease-in-out infinite;">
+  <img src="icons/icon-192.png" style="width:60px; border-radius:14px; opacity:0.6;" alt="">
 </div>
 
+<script>window.SB_PUBLIC_PAGE = true;</script>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
-
+<script src="auth.js"></script>
 <script>
-  // ── Firebase Init ──
   const firebaseConfig = {
     apiKey: "AIzaSyBjETFSgZsMDw1JRI0fIcUNMCMOHxBMaLA",
     authDomain: "billingbuddy-551f9.firebaseapp.com",
@@ -484,229 +488,131 @@ select, .entry-input, .search-wrap input {
     appId: "1:287026017084:web:aae879570ad706e5a2a439"
   };
   firebase.initializeApp(firebaseConfig);
-  const db = firebase.firestore();
-    db.enablePersistence({ synchronizeTabs: true }).catch(err => {
-        console.warn("Offline mode not available:", err.code); // multiple tabs / unsupported browser
-    });
+  const auth = firebase.auth();
+  const db   = firebase.firestore();
+  db.enablePersistence({ synchronizeTabs: true }).catch(err => console.warn("Offline mode not available:", err.code));
 
-  // ── Elements ──
+  const PIN_LEN = 6, MAX_ATTEMPTS = 3, LOCKOUT_SECS = 30;
   const inputs       = document.querySelectorAll(".pin-input");
+  const idEl         = document.getElementById("loginId");
   const loginBtn     = document.getElementById("loginBtn");
   const msgEl        = document.getElementById("message");
   const pinContainer = document.getElementById("pinContainer");
   const lockoutBox   = document.getElementById("lockoutBox");
-  const dots         = [document.getElementById("dot1"), document.getElementById("dot2"), document.getElementById("dot3")];
+  const dots         = [1,2,3].map(n => document.getElementById("dot" + n));
+  let failedAttempts = 0, lockoutTimer = null, busy = false;
 
-  // ── State ──
-  let failedAttempts = 0;
-  const MAX_ATTEMPTS = 3;
-  const LOCKOUT_SECS = 30;
-  let lockoutTimer   = null;
+  try { idEl.value = localStorage.getItem("lastLoginId") || ""; } catch (e) {}
 
-  // ── PIN inputs ──
+  const currentPin = () => [...inputs].map(i => i.value).join("");
+
   inputs.forEach((input, index) => {
     input.addEventListener("input", () => {
-      input.value = input.value.replace(/\D/g, '');
+      input.value = input.value.replace(/\D/g, "");
       input.classList.toggle("filled", input.value !== "");
-
-      if (input.value && index < 3) inputs[index + 1].focus();
-
-      const fullPin = [...inputs].map(i => i.value).join("");
-      if (fullPin.length === 4) login();
+      if (input.value && index < PIN_LEN - 1) inputs[index + 1].focus();
+      if (currentPin().length === PIN_LEN) login();
     });
-
     input.addEventListener("keydown", (e) => {
       if (e.key === "Backspace" && !input.value && index > 0) {
-        inputs[index - 1].value = "";
-        inputs[index - 1].classList.remove("filled");
-        inputs[index - 1].focus();
+        inputs[index - 1].value = ""; inputs[index - 1].classList.remove("filled"); inputs[index - 1].focus();
       }
     });
   });
-
+  idEl.addEventListener("keydown", e => { if (e.key === "Enter") inputs[0].focus(); });
   loginBtn.onclick = login;
 
-  // ── Login ──
   async function login() {
-    if (failedAttempts >= MAX_ATTEMPTS) return;
+    if (busy || failedAttempts >= MAX_ATTEMPTS) return;
+    const id  = idEl.value.trim();
+    const pin = currentPin();
+    if (!id)  { showMessage("Login ID daalo.", "#dc2626"); idEl.focus(); return; }
+    if (pin.length !== PIN_LEN) return;
 
-    const pin = [...inputs].map(i => i.value).join("");
-    if (pin.length !== 4) return;
-
-    setInputsDisabled(true);
+    busy = true; setInputsDisabled(true);
     showMessage("Authenticating...", "#9c8e7a");
-
     try {
-      const docSnap = await db.collection("settings").doc("admin").get();
-      const data = docSnap.exists ? docSnap.data() : {};
-
-      const isAdmin = pin === String(data.pin || "");
-      const isMgr   = data.managerPin && pin === String(data.managerPin);
-      let staffMatch = null;
-      if (!isAdmin && !isMgr) {
-        try {
-          const empSnap = await db.collection("employees").where("pin", "==", pin).limit(1).get();
-          if (!empSnap.empty) staffMatch = { id: empSnap.docs[0].id, ...empSnap.docs[0].data() };
-        } catch(e) { /* ignore, treat as no match */ }
+      const cred = await auth.signInWithEmailAndPassword(sbToEmail(id), pin);
+      let d;
+      try { d = await sbSyncSession(cred.user); }
+      catch (e) {
+        await auth.signOut(); sbClearSession();
+        throw Object.assign(new Error("NO_ACCESS"), { code: "app/no-access" });
       }
-
-      if (isAdmin || isMgr || staffMatch) {
-        // ✅ Success
-        const role = isAdmin ? "admin" : isMgr ? "manager" : "staff";
-        showMessage("✓ Welcome" + (staffMatch ? " " + (staffMatch.name || "") : role === "manager" ? " Manager" : "") + "!", "#16a34a");
-        localStorage.setItem("loggedIn", "true");
-        localStorage.setItem("userRole", role);
-        if (staffMatch) {
-          localStorage.setItem("staffId", staffMatch.id);
-          localStorage.setItem("staffName", staffMatch.name || "Staff");
-        } else {
-          localStorage.removeItem("staffId");
-          localStorage.removeItem("staffName");
-        }
-        setTimeout(() => {
-          document.getElementById("transitionOverlay").classList.add("active");
-        }, 400);
-        setTimeout(() => window.location.replace("dashboard.html"), 1400);
-
-      } else {
-        // ❌ Wrong PIN
-        failedAttempts++;
-        updateDots();
+      try { localStorage.setItem("lastLoginId", id); localStorage.removeItem("pinLockUntil"); } catch (e) {}
+      const welcome = d.role === "staff" ? " " + (d.name || "") : d.role === "manager" ? " Manager" : "";
+      showMessage("✓ Welcome" + welcome + "!", "#16a34a");
+      setTimeout(() => document.getElementById("transitionOverlay").classList.add("active"), 400);
+      setTimeout(() => window.location.replace("dashboard.html"), 1400);
+    } catch (e) {
+      busy = false;
+      const wrong = ["auth/invalid-credential","auth/wrong-password","auth/user-not-found","auth/invalid-email","auth/invalid-login-credentials"];
+      if (e.code === "app/no-access") {
+        showMessage("Is ID ko access nahi hai. Admin se baat karo.", "#dc2626");
+        clearPinInputs(); setInputsDisabled(false);
+      } else if (e.code === "auth/too-many-requests") {
+        showMessage("Bahut koshish ho gayi. Thodi der baad try karo.", "#dc2626");
+        clearPinInputs(); setInputsDisabled(false);
+      } else if (wrong.includes(e.code)) {
+        failedAttempts++; updateDots();
         pinContainer.classList.add("shake");
         setTimeout(() => pinContainer.classList.remove("shake"), 500);
-
         const remaining = MAX_ATTEMPTS - failedAttempts;
-        if (failedAttempts >= MAX_ATTEMPTS) {
-          startLockout();
-        } else {
-          showMessage(`Wrong PIN. ${remaining} attempt${remaining > 1 ? 's' : ''} left.`, "#dc2626");
-          clearPinInputs();
-          setInputsDisabled(false);
-          inputs[0].focus();
-        }
+        if (failedAttempts >= MAX_ATTEMPTS) startLockout();
+        else { showMessage("Wrong ID or PIN. " + remaining + " attempt" + (remaining > 1 ? "s" : "") + " left.", "#dc2626"); clearPinInputs(); setInputsDisabled(false); inputs[0].focus(); }
+      } else {
+        showMessage("Connection error. Try again.", "#dc2626");
+        clearPinInputs(); setInputsDisabled(false); inputs[0].focus();
       }
-    } catch (e) {
-      showMessage("Connection error. Try again.", "#dc2626");
-      clearPinInputs();
-      setInputsDisabled(false);
-      inputs[0].focus();
     }
   }
 
-  function updateDots() {
-    dots.forEach((dot, i) => {
-      if (i < failedAttempts) dot.classList.add("used");
-    });
-  }
+  function updateDots() { dots.forEach((dot, i) => { if (i < failedAttempts) dot.classList.add("used"); }); }
 
-  function startLockout() {
-    setInputsDisabled(true);
-    loginBtn.disabled = true;
-    lockoutBox.classList.add("visible");
-    showMessage("", "");
-
-    let secs = LOCKOUT_SECS;
+  function startLockout(resumeSecs) {
+    try { if (!resumeSecs) localStorage.setItem("pinLockUntil", String(Date.now() + LOCKOUT_SECS * 1000)); } catch (e) {}
+    setInputsDisabled(true); loginBtn.disabled = true;
+    lockoutBox.classList.add("visible"); showMessage("", "");
+    let secs = resumeSecs || LOCKOUT_SECS;
     document.getElementById("countdown").textContent = secs;
-
     lockoutTimer = setInterval(() => {
-      secs--;
-      document.getElementById("countdown").textContent = secs;
+      secs--; document.getElementById("countdown").textContent = secs;
       if (secs <= 0) {
         clearInterval(lockoutTimer);
-        failedAttempts = 0;
+        try { localStorage.removeItem("pinLockUntil"); } catch (e) {}
+        failedAttempts = 0; busy = false;
         dots.forEach(d => d.classList.remove("used"));
         lockoutBox.classList.remove("visible");
-        setInputsDisabled(false);
-        loginBtn.disabled = false;
-        clearPinInputs();
-        inputs[0].focus();
+        setInputsDisabled(false); loginBtn.disabled = false; clearPinInputs(); inputs[0].focus();
         showMessage("You can try again now.", "#16a34a");
       }
     }, 1000);
   }
 
-  function clearPinInputs() {
-    inputs.forEach(i => { i.value = ""; i.classList.remove("filled"); });
+  function clearPinInputs() { inputs.forEach(i => { i.value = ""; i.classList.remove("filled"); }); }
+  function setInputsDisabled(v) { inputs.forEach(i => i.disabled = v); loginBtn.disabled = v; idEl.disabled = v; }
+  function showMessage(text, color) { msgEl.textContent = text; msgEl.style.color = color; }
+
+  // PIN bhool gaye: sirf tab email se reset hota hai jab login ID asli email ho
+  async function forgotPin() {
+    const id = idEl.value.trim();
+    if (id.indexOf("@") < 1 || id.endsWith("@" + SB_DOMAIN)) {
+      return showMessage("Staff/manager: admin se PIN reset karwao. Admin: apni asli email ID daalke dobara dabao.", "#9c8e7a");
+    }
+    try { await auth.sendPasswordResetEmail(id); showMessage("Reset email bhej diya. Inbox check karo.", "#16a34a"); }
+    catch (e) { showMessage("Email nahi gaya. ID sahi hai?", "#dc2626"); }
   }
 
-  function setInputsDisabled(val) {
-    inputs.forEach(i => i.disabled = val);
-    loginBtn.disabled = val;
-  }
+  // Refresh ke baad lockout wapas chalu
+  try {
+    const left = Math.ceil((parseInt(localStorage.getItem("pinLockUntil") || "0", 10) - Date.now()) / 1000);
+    if (left > 0) { failedAttempts = MAX_ATTEMPTS; dots.forEach(d => d.classList.add("used")); startLockout(left); }
+  } catch (e) {}
 
-  function showMessage(text, color) {
-    msgEl.textContent = text;
-    msgEl.style.color = color;
-  }
-
-  // ── Section toggle ──
-  window.showReset = () => {
-    document.getElementById("loginSection").classList.add("hidden");
-    document.getElementById("resetSection").classList.add("visible");
-    document.getElementById("resetMessage").textContent = "";
-    document.getElementById("resetMessage").style.color = "";
-  };
-
-  window.showLogin = () => {
-    document.getElementById("resetSection").classList.remove("visible");
-    document.getElementById("loginSection").classList.remove("hidden");
-  };
-
-  // ── Change PIN ──
-  document.getElementById("resetBtn").onclick = async () => {
-    const oldVal     = document.getElementById("oldPin").value.trim();
-    const newVal     = document.getElementById("newPin").value.trim();
-    const confirmVal = document.getElementById("confirmPin").value.trim();
-    const rMsg       = document.getElementById("resetMessage");
-
-    const setRMsg = (txt, color) => { rMsg.textContent = txt; rMsg.style.color = color; };
-
-    if (oldVal.length !== 4 || newVal.length !== 4 || confirmVal.length !== 4) {
-      return setRMsg("All fields must be 4 digits.", "#dc2626");
-    }
-    if (newVal !== confirmVal) {
-      return setRMsg("New PINs don't match.", "#dc2626");
-    }
-    if (oldVal === newVal) {
-      return setRMsg("New PIN must be different.", "#dc2626");
-    }
-
-    setRMsg("Verifying...", "#9c8e7a");
-    document.getElementById("resetBtn").disabled = true;
-
-    try {
-      const adminRef = db.collection("settings").doc("admin");
-      const docSnap  = await adminRef.get();
-
-      if (oldVal !== String(docSnap.data().pin)) {
-        document.getElementById("resetBtn").disabled = false;
-        return setRMsg("Current PIN is incorrect.", "#dc2626");
-      }
-
-      await adminRef.update({ pin: newVal });
-      setRMsg("✓ PIN updated successfully!", "#16a34a");
-
-      setTimeout(() => {
-        document.getElementById("oldPin").value = "";
-        document.getElementById("newPin").value = "";
-        document.getElementById("confirmPin").value = "";
-        showLogin();
-        document.getElementById("resetBtn").disabled = false;
-      }, 1800);
-
-    } catch (e) {
-      document.getElementById("resetBtn").disabled = false;
-      setRMsg("Error updating PIN. Try again.", "#dc2626");
-    }
-  };
-
-  // ── Auto-focus on load ──
-  window.addEventListener("load", () => inputs[0].focus());
-
-  // ── Global error handler ──
+  window.addEventListener("load", () => (idEl.value ? inputs[0] : idEl).focus());
   window.onerror = (msg, src, line) => console.error("Error:", msg, "at", src, line);
 </script>
-    <script src="animations.js" defer></script>
+<script src="animations.js" defer></script>
 <script src="pwa-install.js" defer></script>
 </body>
 </html>

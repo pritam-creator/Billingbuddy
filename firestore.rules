@@ -1,0 +1,79 @@
+rules_version = '2';
+
+// Surjya Bakery — Firestore Security Rules (Path A)
+// ⚠ DEPLOY ORDER: pehle setup.html chalao (purana DB open hai tab), phir ye rules deploy karo.
+// Deploy: Firebase Console > Firestore > Rules me paste karo > Publish
+//   ya:   firebase deploy --only firestore:rules
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ── Helpers ──────────────────────────────────────────────
+    function signedIn() { return request.auth != null; }
+    function myDocPath() { return /databases/$(database)/documents/users/$(request.auth.uid); }
+    function isActive()  { return signedIn() && exists(myDocPath()) && get(myDocPath()).data.active == true; }
+    function myRole()    { return get(myDocPath()).data.role; }
+    function isAdmin()   { return isActive() && myRole() == 'admin'; }
+    function isManager() { return isActive() && myRole() in ['admin', 'manager']; }
+
+    // Customer portal (customer_view.html) se aane wala order
+    function validPortalOrder(d) {
+      return d.keys().hasOnly(['customer','phone','items','total','paid','due','status','source','dateRaw','date','timestamp'])
+          && d.source == 'customer_portal'
+          && d.status == 'Pending'
+          && d.paid == 0
+          && d.customer is string && d.customer.size() > 0 && d.customer.size() <= 60
+          && d.phone is string && d.phone.size() <= 15
+          && d.items is list && d.items.size() > 0 && d.items.size() <= 40
+          && d.total is number && d.total >= 0 && d.total <= 100000
+          && d.due == d.total
+          && d.timestamp == request.time;
+    }
+
+    // ── Auth / roles ─────────────────────────────────────────
+    match /users/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;   // login ke time apna doc
+      allow read, write: if isAdmin();                        // staff logins sirf admin banata hai
+    }
+    match /meta/{doc} {
+      allow read, write: if isAdmin();
+    }
+
+    // ── Settings ─────────────────────────────────────────────
+    match /settings/store_config {         // shop ka naam/UPI: customer portal ko bhi chahiye
+      allow read: if true;
+      allow write: if isManager();
+    }
+    match /settings/invoice_counter {      // har invoice pe badalta hai (staff bhi bill banata hai)
+      allow read, write: if isActive();
+    }
+    match /settings/{doc} {
+      allow read: if isActive();
+      allow write: if isAdmin();
+    }
+
+    // ── Public menu + customer orders ────────────────────────
+    match /items/{id} {
+      allow read: if true;                 // customer menu
+      allow write: if isActive();
+    }
+    match /orders/{id} {
+      allow read, update, delete: if isActive();
+      allow create: if isActive() || validPortalOrder(request.resource.data);
+    }
+
+    // ── Employees (salary data): sab padh sakte hain (delivery page), manager+ likhte hain ──
+    match /employees/{id} {
+      allow read: if isActive();
+      allow write: if isManager();
+    }
+
+    // ── Baaki sab business data: sirf logged-in active users ──
+    match /{col}/{id} {
+      allow read, write: if isActive() && col in [
+        'subscriptions','customers','ledger','clientRates','cashflow','deliveries',
+        'supplierLedger','livesales','suppliers','production','loyalty','expenses','creditNotes'
+      ];
+    }
+  }
+}

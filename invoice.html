@@ -1,15 +1,25 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>
+/* Surjya Bakery shared helpers (fix v3) */
+function esc(v){return String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
+function jsArg(v){return JSON.stringify(String(v==null?"":v)).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"\\u003c");}
+(function(){try{var r=localStorage.getItem("userRole");var p=location.pathname.split("/").pop();
+if(r==="staff"&&(p==="settings.html"||p==="employees.html"))location.replace("dashboard.html");}catch(e){}})();
+</script>
+<script src="auth.js"></script>
+
     <link rel="manifest" href="manifest.json">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no">
     <title>New Bill - Surjya Bakery</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Sacramento&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.23/jspdf.plugin.autotable.min.js"></script>
     <style>
@@ -24,7 +34,7 @@
         * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
         html { overflow-x: hidden; overscroll-behavior-y: contain; }
         img, svg, table, video, canvas { max-width: 100%; }
-        body { background: var(--bg); color: var(--text); min-height: 100vh; font-family: 'DM Sans', sans-serif; transition: background 0.3s, color 0.3s; overflow-x: hidden; }
+        body { background: var(--bg); color: var(--text); min-height: 100vh; font-family: var(--font-body,'Nunito',system-ui,sans-serif); transition: background 0.3s, color 0.3s; overflow-x: hidden; }
         body.dark { --bg: #0f1117; --sidebar-bg: #1a1d27; --card-bg: #1a1d27; --border: #2a2d3a; --text: #f0ece4; --sub: #6b6558; --accent-light: #1e1a10; }
 
         .app { display: flex; height: 100vh; overflow: hidden; }
@@ -42,7 +52,7 @@
         .menu li.active { background: var(--text); color: #fff; }
         body.dark .menu li.active { background: var(--accent); color: #fff; }
         .sidebar-footer { padding: 14px 8px 0; border-top: 1px solid var(--border); margin-top: 12px; }
-        .sidebar-footer button { width: 100%; padding: 11px; border-radius: 12px; border: none; background: var(--danger-bg); color: var(--danger); font-size: 13px; font-weight: 600; cursor: pointer; font-family: 'DM Sans', sans-serif; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .sidebar-footer button { width: 100%; padding: 11px; border-radius: 12px; border: none; background: var(--danger-bg); color: var(--danger); font-size: 13px; font-weight: 600; cursor: pointer; font-family: var(--font-body,'Nunito',system-ui,sans-serif); display: flex; align-items: center; justify-content: center; gap: 8px; }
 
         /* Content */
         .content { flex: 1; padding: 28px 36px 120px; margin-left: var(--sidebar-w); overflow-y: auto; }
@@ -51,7 +61,7 @@
         .top-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
         .header-left { display: flex; align-items: center; gap: 14px; }
         #menuBtn { font-size: 20px; cursor: pointer; display: none; color: var(--text); }
-        .page-title { font-family: 'Playfair Display', serif; font-size: 22px; color: var(--text); }
+        .page-title { font-family: var(--font-head,'Sacramento',cursive); font-size: 22px; color: var(--text); }
         .page-sub { font-size: 12px; color: var(--sub); margin-top: 3px; font-weight: 500; }
         .icon-btn { width: 38px; height: 38px; border-radius: 11px; border: 1px solid var(--border); background: var(--card-bg); cursor: pointer; font-size: 15px; display: flex; align-items: center; justify-content: center; color: var(--text); transition: all 0.2s; }
         .icon-btn:hover { border-color: var(--accent); }
@@ -70,7 +80,7 @@
         input[type="text"], input[type="tel"], input[type="number"] {
             padding: 11px 14px; border-radius: 11px; border: 1.5px solid var(--border);
             background: var(--bg); color: var(--text); font-size: 14px;
-            font-family: 'DM Sans', sans-serif; outline: none; transition: all 0.2s; width: 100%;
+            font-family: var(--font-body,'Nunito',system-ui,sans-serif); outline: none; transition: all 0.2s; width: 100%;
         }
         input:focus { border-color: var(--accent); background: var(--accent-light); box-shadow: 0 0 0 3px rgba(200,134,10,0.1); }
         input::placeholder { color: var(--sub); font-weight: 400; }
@@ -84,7 +94,7 @@
 
         /* Add item row */
         .add-row { display: grid; grid-template-columns: 1fr 100px 100px; gap: 10px; margin-top: 12px; align-items: end; }
-        .btn-add-item { padding: 11px 18px; border: none; border-radius: 11px; background: var(--text); color: #fff; font-size: 13px; font-weight: 700; font-family: 'DM Sans', sans-serif; cursor: pointer; transition: opacity 0.2s; white-space: nowrap; }
+        .btn-add-item { padding: 11px 18px; border: none; border-radius: 11px; background: var(--text); color: #fff; font-size: 13px; font-weight: 700; font-family: var(--font-body,'Nunito',system-ui,sans-serif); cursor: pointer; transition: opacity 0.2s; white-space: nowrap; }
         .btn-add-item:hover { opacity: 0.85; }
 
         /* Cart table */
@@ -120,11 +130,11 @@
         .tmpl-preview { width: 100%; height: 54px; display: flex; flex-direction: column; align-items: stretch; overflow: hidden; }
         .tmpl-label { font-size: 9.5px; font-weight: 700; text-align: center; padding: 4px 2px 5px; color: var(--sub); background: var(--card-bg); letter-spacing: 0.3px; }
         .action-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-        .btn-print { padding: 15px 8px; border: none; border-radius: 16px; background: var(--text); color: #fff; font-size: 13px; font-weight: 800; font-family: 'DM Sans', sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 7px; transition: opacity 0.2s; white-space: nowrap; }
+        .btn-print { padding: 15px 8px; border: none; border-radius: 16px; background: var(--text); color: #fff; font-size: 13px; font-weight: 800; font-family: var(--font-body,'Nunito',system-ui,sans-serif); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 7px; transition: opacity 0.2s; white-space: nowrap; }
         .btn-print:hover { opacity: 0.88; }
         .btn-print:active { transform: scale(0.98); }
         .btn-print:disabled { opacity: 0.5; cursor: not-allowed; }
-        .btn-wa-share { padding: 15px 8px; border: none; border-radius: 16px; background: #25d366; color: #fff; font-size: 13px; font-weight: 800; font-family: 'DM Sans', sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 7px; transition: opacity 0.2s; white-space: nowrap; }
+        .btn-wa-share { padding: 15px 8px; border: none; border-radius: 16px; background: #25d366; color: #fff; font-size: 13px; font-weight: 800; font-family: var(--font-body,'Nunito',system-ui,sans-serif); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 7px; transition: opacity 0.2s; white-space: nowrap; }
         .btn-wa-share:hover { opacity: 0.88; }
         .btn-wa-share:active { transform: scale(0.98); }
         .btn-wa-share:disabled { opacity: 0.5; cursor: not-allowed; }
@@ -136,7 +146,7 @@
         .confirm-card h3 { font-size: 16px; font-weight: 700; color: var(--text); margin-bottom: 8px; }
         .confirm-card p  { font-size: 13px; color: var(--sub); margin-bottom: 20px; }
         .confirm-btns { display: flex; gap: 10px; }
-        .conf-btn { flex: 1; padding: 12px; border-radius: 12px; border: none; font-weight: 700; cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: 13px; }
+        .conf-btn { flex: 1; padding: 12px; border-radius: 12px; border: none; font-weight: 700; cursor: pointer; font-family: var(--font-body,'Nunito',system-ui,sans-serif); font-size: 13px; }
         .conf-ok  { background: var(--danger); color: #fff; }
         .conf-no  { background: var(--border); color: var(--text); }
 
@@ -176,7 +186,7 @@
 ═══════════════════════════════════════════ */
 
 /* ── 1. Typography scale — standardize ── */
-.page-title, .welcome-msg { font-size: 21px !important; }
+.page-title, .welcome-msg { font-size: 30px !important; }
 .section-label { font-size: 11px !important; letter-spacing: 0.9px !important; }
 .card-info p, .stat-card p, .sum-stat p { font-size: 11px !important; letter-spacing: 0.5px !important; }
 .card-info h3, .stat-card h3 { font-size: 20px !important; }
@@ -252,10 +262,15 @@ select, .entry-input, .phone-input,
 /* ── 6. Input padding — consistent ── */
 input[type="text"], input[type="number"],
 input[type="tel"], input[type="password"],
-select, .entry-input, .search-wrap input {
+select, .entry-input {
     padding: 12px 14px !important;
     font-size: 14px !important;
 }
+/* icon wale search box: icon ke liye left padding bachao (pehle icon text ke upar aa jata tha) */
+.search-wrap input, .search-bar input { padding: 12px 14px 12px 40px !important; }
+/* chhote boxes (PIN / qty) me bada padding text kaat deta tha */
+input.pin-input { padding: 0 !important; font-size: 20px !important; }
+input.qty-input { padding: 0 4px !important; }
 
 /* ── 7. Card padding — consistent ── */
 .card { padding: 18px 20px !important; }
@@ -276,7 +291,8 @@ select, .entry-input, .search-wrap input {
 .stock-badge { padding: 3px 8px !important; font-size: 10.5px !important; }
 
 /* ── 10. Section label spacing ── */
-.section-label { margin-bottom: 12px !important; margin-top: 4px !important; }
+.section-label { margin-bottom: 12px !important; margin-top: 22px !important; }
+.section-label:first-child { margin-top: 4px !important; }
 
 /* ── 11. Modal sheet consistent padding ── */
 .modal-sheet { padding: 26px 22px 36px !important; }
@@ -286,6 +302,7 @@ select, .entry-input, .search-wrap input {
         input, select, textarea { font-size: 16px !important; }
     </style>
     <link rel="stylesheet" href="animations.css">
+    <script src="print-templates.js"></script>
 </head>
 <body>
 <div class="app">
@@ -338,7 +355,7 @@ select, .entry-input, .search-wrap input {
         <div class="card">
             <div class="form-group" style="margin-bottom:10px;">
                 <label>Client Select Karo (Custom Rate ke liye)</label>
-                <select id="clientSelect" onchange="onClientSelect()" style="padding:12px 14px;border:1.5px solid var(--border);border-radius:12px;background:var(--bg);color:var(--text);font-size:14px;font-family:'DM Sans',sans-serif;outline:none;width:100%;">
+                <select id="clientSelect" onchange="onClientSelect()" style="padding:12px 14px;border:1.5px solid var(--border);border-radius:12px;background:var(--bg);color:var(--text);font-size:14px;font-family: var(--font-body,'Nunito',system-ui,sans-serif);outline:none;width:100%;">
                     <option value="">— Walk-in / Manual —</option>
                 </select>
             </div>
@@ -348,11 +365,11 @@ select, .entry-input, .search-wrap input {
             <div class="input-grid">
                 <div class="form-group">
                     <label>Customer Name</label>
-                    <input type="text" id="custName" placeholder="Walk-in Customer">
+                    <input type="text" id="custName" placeholder="Walk-in Customer" onblur="autoFillOldDue()" onchange="autoFillOldDue()">
                 </div>
                 <div class="form-group">
                     <label>Mobile Number</label>
-                    <input type="tel" id="custPhone" placeholder="+91 00000 00000" onblur="checkLoyaltyPoints()">
+                    <input type="tel" id="custPhone" placeholder="+91 00000 00000" onblur="checkLoyaltyPoints(); autoFillOldDue()">
                 </div>
                 <div class="form-group">
                     <label>Invoice Date</label>
@@ -440,6 +457,11 @@ select, .entry-input, .search-wrap input {
             <div class="template-scroll" id="templateScroll"></div>
         </div>
 
+        <div class="card" style="padding:14px 16px; margin-bottom:14px;">
+            <p style="font-size:11px; font-weight:800; color:var(--sub); margin-bottom:8px;">PRINT DESIGN</p>
+            <div class="template-scroll" id="printTplScroll"></div>
+        </div>
+
         <!-- Print Button -->
         <div class="action-btns">
             <button class="btn-print" id="printBtn" onclick="saveAndPrint()">
@@ -480,16 +502,16 @@ select, .entry-input, .search-wrap input {
         <p id="printModalInvNo" style="color:var(--accent);font-weight:700;font-size:13px;margin-bottom:4px;"></p>
         <p style="margin-bottom:20px;">Kaise share karna chahte ho?</p>
         <div style="display:flex;flex-direction:column;gap:10px;">
-            <button onclick="pwaWhatsApp()" style="padding:13px;border:none;border-radius:13px;background:#25d366;color:#fff;font-size:14px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;">
+            <button onclick="pwaWhatsApp()" style="padding:13px;border:none;border-radius:13px;background:#25d366;color:#fff;font-size:14px;font-weight:700;cursor:pointer;font-family: var(--font-body,'Nunito',system-ui,sans-serif);display:flex;align-items:center;justify-content:center;gap:8px;">
                 <i class="fa-brands fa-whatsapp"></i> Share on WhatsApp
             </button>
-            <button onclick="pwaCopyText()" style="padding:13px;border:none;border-radius:13px;background:var(--blue-bg, #eff6ff);color:#2563eb;font-size:14px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;">
+            <button onclick="pwaCopyText()" style="padding:13px;border:none;border-radius:13px;background:var(--blue-bg, #eff6ff);color:#2563eb;font-size:14px;font-weight:700;cursor:pointer;font-family: var(--font-body,'Nunito',system-ui,sans-serif);display:flex;align-items:center;justify-content:center;gap:8px;">
                 <i class="fa-solid fa-copy"></i> Copy Bill Text
             </button>
-            <button onclick="pwaTryPrint()" style="padding:13px;border:1.5px solid var(--border);border-radius:13px;background:var(--bg);color:var(--text);font-size:14px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;">
+            <button onclick="pwaTryPrint()" style="padding:13px;border:1.5px solid var(--border);border-radius:13px;background:var(--bg);color:var(--text);font-size:14px;font-weight:700;cursor:pointer;font-family: var(--font-body,'Nunito',system-ui,sans-serif);display:flex;align-items:center;justify-content:center;gap:8px;">
                 <i class="fa-solid fa-print"></i> Try Print Anyway
             </button>
-            <button onclick="closePrintModal()" style="padding:11px;border:none;border-radius:12px;background:transparent;color:var(--sub);font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;">
+            <button onclick="closePrintModal()" style="padding:11px;border:none;border-radius:12px;background:transparent;color:var(--sub);font-size:13px;font-weight:600;cursor:pointer;font-family: var(--font-body,'Nunito',system-ui,sans-serif);">
                 Close
             </button>
         </div>
@@ -545,6 +567,7 @@ select, .entry-input, .search-wrap input {
             document.getElementById("clientRateBadge").style.display = "none";
             document.getElementById("custName").value  = "";
             document.getElementById("custPhone").value = "";
+            autoFillOldDue();
         } else {
             selectedClient = allClientRates.find(c => c.id === id) || null;
             if (selectedClient) {
@@ -554,6 +577,7 @@ select, .entry-input, .search-wrap input {
                 document.getElementById("clientRateBadge").style.display = slabs.length ? "block" : "none";
                 document.getElementById("clientRateText").innerText =
                     slabs.length ? slabs.map(s => "MRP ₹" + s.mrp + " → ₹" + s.rate).join("  |  ") : "";
+                autoFillOldDue();
             }
         }
     }
@@ -584,6 +608,40 @@ select, .entry-input, .search-wrap input {
         try { return await loadImageAsDataURL(qrUrl); } catch(e) { return ""; }
     }
 
+    // Naam ya phone daalte hi customer ka ledger balance "Old Due" me apne aap bhar do.
+    // Agar staff ne khud alag amount likha hai toh use nahi chhedta; apna bhara hua amount customer badalne par update/clear hota hai.
+    let _oldDueSeq = 0;
+    async function autoFillOldDue() {
+        const el = document.getElementById("payOldDue");
+        if (!el) return;
+        const cur  = (el.value || "").trim();
+        const auto = el.dataset.auto || "";
+        if (cur !== "" && cur !== auto) return;                    // staff ka haath se likha amount
+        const name  = document.getElementById("custName").value;
+        const phone = document.getElementById("custPhone").value;
+        const seq = ++_oldDueSeq;
+        let bal = 0;
+        try { bal = await sbCustomerBalance(name, phone); }
+        catch (e) { return; }                                        // offline: haath se bhar lo
+        if (seq !== _oldDueSeq) return;                              // naya lookup chal gaya
+        const now = (el.value || "").trim();
+        if (now !== "" && now !== auto) return;                    // lookup ke dauran staff ne kuch likh diya
+        let hint = document.getElementById("oldDueHint");
+        if (!hint) {
+            hint = document.createElement("div");
+            hint.id = "oldDueHint";
+            hint.style.cssText = "font-size:11px; font-weight:600; color:var(--accent); margin-top:4px;";
+            el.parentNode.appendChild(hint);
+        }
+        if (bal > 0) {
+            el.value = bal; el.dataset.auto = String(bal);
+            hint.textContent = "Ledger se purana baaki: ₹" + bal.toLocaleString() + " (apne aap bhara)";
+        } else {
+            el.value = ""; el.dataset.auto = "";
+            hint.textContent = bal < 0 ? "Customer ka ₹" + Math.abs(bal).toLocaleString() + " advance jama hai." : "";
+        }
+        calcTotals();
+    }
     async function checkLoyaltyPoints() {
         const phone = document.getElementById("custPhone").value.trim();
         const badge = document.getElementById("loyaltyBadge");
@@ -637,7 +695,7 @@ select, .entry-input, .search-wrap input {
     }
     function getInvoiceDateRaw() {
         const val = document.getElementById("invoiceDate").value; // YYYY-MM-DD
-        if (!val) return new Date().toISOString().slice(0, 10).replace(/-/g, "");
+        if (!val) return new Date(Date.now() - new Date().getTimezoneOffset()*60000).toISOString().slice(0, 10).replace(/-/g, "");
         return val.replace(/-/g, "");
     }
 
@@ -645,7 +703,7 @@ select, .entry-input, .search-wrap input {
         // Default invoice date = today, but user can change it
         const dateInput = document.getElementById("invoiceDate");
         if (dateInput && !dateInput.value) {
-            dateInput.value = new Date().toISOString().slice(0, 10);
+            dateInput.value = new Date(Date.now() - new Date().getTimezoneOffset()*60000).toISOString().slice(0, 10);
         }
 
         // Load settings
@@ -668,7 +726,7 @@ select, .entry-input, .search-wrap input {
             const sel = document.getElementById("clientSelect");
             const cur = sel.value;
             sel.innerHTML = '<option value="">— Walk-in / Manual —</option>' +
-                allClientRates.map(c => `<option value="${c.id}">${c.name}${c.phone ? " (" + c.phone + ")" : ""}</option>`).join("");
+                allClientRates.map(c => `<option value="${c.id}">${esc(c.name)}${c.phone ? " (" + c.phone + ")" : ""}</option>`).join("");
             sel.value = cur;
         });
 
@@ -730,12 +788,12 @@ select, .entry-input, .search-wrap input {
 
         if (!q) { box.style.display = "none"; return; }
 
-        const matches = allItems.filter(i => i.name.toLowerCase().includes(q)).slice(0, 6);
+        const matches = allItems.filter(i => (i.name || "").toLowerCase().includes(q)).slice(0, 6);
         if (!matches.length) { box.style.display = "none"; return; }
 
         box.innerHTML = matches.map(i =>
-            `<div class="suggest-item" onclick="selectItem('${i.name.replace(/'/g,"\\'")}', ${i.price || 0})">
-                ${i.name} <span>₹${parseFloat(i.price || 0).toLocaleString()}</span>
+            `<div class="suggest-item" onclick="selectItem(${jsArg(i.name)}, ${i.price || 0})">
+                ${esc(i.name)} <span>₹${parseFloat(i.price || 0).toLocaleString()}</span>
             </div>`
         ).join("");
         box.style.display = "block";
@@ -761,7 +819,8 @@ select, .entry-input, .search-wrap input {
         const price = parseFloat(document.getElementById("iPrice").value);
 
         if (!name)  return alert("Item naam daalo.");
-        if (!price) return alert("Price daalo.");
+        if (!price || price < 0) return alert("Price daalo.");
+        if (qty <= 0) return alert("Quantity 0 se zyada honi chahiye.");
 
         // Merge if same item already in cart
         const existing = cart.find(i => i.name.toLowerCase() === name.toLowerCase());
@@ -789,7 +848,7 @@ select, .entry-input, .search-wrap input {
         }
         body.innerHTML = cart.map((item, i) => `
             <tr>
-                <td style="font-weight:600;">${item.name}</td>
+                <td style="font-weight:600;">${esc(item.name)}</td>
                 <td style="text-align:center; color:var(--sub);">${item.qty} × ₹${item.price}</td>
                 <td style="text-align:right; font-weight:700;">₹${item.total.toLocaleString()}</td>
                 <td><button class="del-btn" onclick="removeItem(${i})"><i class="fa-solid fa-xmark"></i></button></td>
@@ -818,93 +877,44 @@ select, .entry-input, .search-wrap input {
         else               { lbl.innerText = "✓ Full Amount Paid"; lbl.classList.add("due-zero"); }
     }
 
-    // ── Build Print HTML ──
+    // ── Build Print HTML (designs: print-templates.js) ──
     function buildPrintHTML(invNo, subtotal, oldDue, discount, paid, finalTotal, due) {
-        const customer = document.getElementById("custName").value || "Walk-in Customer";
-        const phone    = document.getElementById("custPhone").value || "";
-        const today    = getInvoiceDateStr();
-        const rows     = cart.map(i =>
-            `<tr>
-                <td>${i.name}</td>
-                <td style="text-align:center;">${i.qty}</td>
-                <td style="text-align:right;">₹${i.price.toFixed(2)}</td>
-                <td style="text-align:right; font-weight:700;">₹${i.total.toFixed(2)}</td>
-            </tr>`).join("");
-
-        return `
-        <div class="inv-header">
-            <div style="display:flex; align-items:center; gap:16px;">
-                ${storeData.logo ? `<img src="${storeData.logo}" style="width:48px;height:48px;object-fit:contain;border-radius:10px;background:#fff;">` : `<div class="inv-accent"></div>`}
-                <div>
-                    <h1 style="font-size:26px; font-family:'DM Sans',sans-serif; font-weight:800;">INVOICE</h1>
-                    <p style="font-size:13px; opacity:0.7;"># ${invNo}</p>
-                </div>
-            </div>
-            <div style="text-align:right;">
-                <h2 style="font-size:18px; font-family:'DM Sans',sans-serif;">${storeData.name || "Surjya Bakery"}</h2>
-                <p style="font-size:12px; opacity:0.7; margin-top:4px;">${storeData.address || ""}</p>
-                ${storeData.phone ? `<p style="font-size:12px; opacity:0.7;">${storeData.phone}</p>` : ""}
-                ${storeData.gst ? `<p style="font-size:12px; opacity:0.7;">GSTIN: ${storeData.gst}</p>` : ""}
-            </div>
-        </div>
-        <div class="inv-body">
-            <div style="display:flex; justify-content:space-between; margin-bottom:24px;">
-                <div>
-                    <p style="font-size:10px; text-transform:uppercase; font-weight:700; color:#9c8e7a; letter-spacing:0.8px;">Bill To</p>
-                    <h3 style="font-size:16px; margin-top:4px;">${customer}</h3>
-                    ${phone ? `<p style="font-size:13px; color:#9c8e7a;">${phone}</p>` : ""}
-                </div>
-                <div style="text-align:right;">
-                    <p style="font-size:10px; text-transform:uppercase; font-weight:700; color:#9c8e7a; letter-spacing:0.8px;">Date</p>
-                    <p style="font-size:15px; font-weight:700; margin-top:4px;">${today}</p>
-                </div>
-            </div>
-            <table class="inv-items-table">
-                <thead><tr><th>Item</th><th style="text-align:center;">Qty</th><th style="text-align:right;">Rate</th><th style="text-align:right;">Total</th></tr></thead>
-                <tbody>${rows}</tbody>
-            </table>
-            <div class="inv-total-block">
-                <table style="margin-left:auto; font-size:13px; border-collapse:collapse;">
-                    <tr><td style="padding:4px 16px; color:#9c8e7a;">Items Total</td><td style="font-weight:700; text-align:right;">₹${subtotal.toFixed(2)}</td></tr>
-                    ${discount > 0 ? `<tr><td style="padding:4px 16px; color:#dc2626;">Discount</td><td style="text-align:right; color:#dc2626;">−₹${discount.toFixed(2)}</td></tr>` : ""}
-                    ${oldDue > 0   ? `<tr><td style="padding:4px 16px; color:#d97706;">Old Due</td><td style="text-align:right; color:#d97706;">+₹${oldDue.toFixed(2)}</td></tr>` : ""}
-                    ${(() => {
-                        const gstRate = parseFloat(storeData.gstRate) || 0;
-                        if (!gstRate) return "";
-                        const saleValue = Math.max(subtotal - discount, 0);
-                        const taxable = storeData.gstInclusive === "no" ? saleValue : saleValue / (1 + gstRate / 100);
-                        const taxAmt  = storeData.gstInclusive === "no" ? saleValue * (gstRate / 100) : saleValue - taxable;
-                        const half = taxAmt / 2;
-                        return `
-                        <tr><td style="padding:4px 16px; color:#9c8e7a;">Taxable Value</td><td style="text-align:right;">₹${taxable.toFixed(2)}</td></tr>
-                        <tr><td style="padding:4px 16px; color:#9c8e7a;">CGST @ ${(gstRate/2).toFixed(1)}%</td><td style="text-align:right;">₹${half.toFixed(2)}</td></tr>
-                        <tr><td style="padding:4px 16px; color:#9c8e7a;">SGST @ ${(gstRate/2).toFixed(1)}%</td><td style="text-align:right;">₹${half.toFixed(2)}</td></tr>`;
-                    })()}
-                </table>
-                <div class="inv-grand">₹${formatINR(finalTotal)}</div>
-                <div style="margin-top:12px; font-size:13px; color:#9c8e7a;">
-                    Paid: <b style="color:#1a1208;">₹${paid.toFixed(2)}</b> &nbsp;|&nbsp;
-                    ${due > 0 ? `<b style="color:#dc2626;">Balance Due: ₹${due.toFixed(2)}</b>` : `<b style="color:#16a34a;">✓ Paid in Full</b>`}
-                </div>
-            </div>
-            ${(storeData.seal || (storeData.upiId && due > 0)) ? `
-            <div style="margin-top:24px; display:flex; justify-content:space-between; align-items:flex-end;">
-                ${(storeData.upiId && due > 0) ? `
-                <div style="text-align:center;">
-                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=${encodeURIComponent(`upi://pay?pa=${storeData.upiId}&pn=${encodeURIComponent(storeData.name||"Surjya Bakery")}&am=${due.toFixed(2)}&cu=INR&tn=Invoice%20Payment`)}" style="width:90px; height:90px;">
-                    <p style="font-size:11px; color:#9c8e7a; margin-top:4px;">Scan &amp; Pay Due</p>
-                </div>` : `<div></div>`}
-                ${storeData.seal ? `
-                <div style="text-align:center;">
-                    <img src="${storeData.seal}" style="width:110px; max-height:70px; object-fit:contain;">
-                    <p style="font-size:11px; color:#9c8e7a; margin-top:4px;">Authorized Signatory</p>
-                </div>` : ""}
-            </div>` : ""}
-            <div style="margin-top:16px; text-align:center; font-size:12px; color:#9c8e7a; border-top:1px dashed #ede8df; padding-top:16px;">
-                Thank you for your visit! 🥐 ${storeData.name || "Surjya Bakery"}
-            </div>
-        </div>`;
+        return SBPrint.render(printTemplate, {
+            invNo,
+            customer: document.getElementById("custName").value || "Walk-in Customer",
+            phone:    document.getElementById("custPhone").value || "",
+            dateStr:  getInvoiceDateStr(),
+            items: cart.map(i => ({ name: i.name, qty: i.qty, price: i.price, total: i.total })),
+            subtotal, discount, oldDue, paid, finalTotal, due,
+            gst: SBPrint.gstFrom(storeData, subtotal, discount),
+            store: storeData
+        });
     }
+
+    // ── Print design selector ──
+    let printTemplate = SBPrint.getSaved();
+    if (!SBPrint.LIST.some(t => t.id === printTemplate)) printTemplate = "dark-gold";
+
+    function renderPrintSelector() {
+        const box = document.getElementById("printTplScroll");
+        if (!box) return;
+        box.innerHTML = SBPrint.LIST.map(t => {
+            const heights = [18, 3, 10, 10, 13];
+            const bars = t.preview.map((c, i) =>
+                `<div style="height:${heights[i]}px; background:${c};"></div>`).join("");
+            return `
+            <div class="tmpl-btn ${t.id === printTemplate ? "selected" : ""}" onclick="selectPrintTemplate('${t.id}')" title="${t.label}">
+                <div class="tmpl-preview">${bars}</div>
+                <div class="tmpl-label">${t.label}</div>
+            </div>`;
+        }).join("");
+    }
+    function selectPrintTemplate(id) {
+        printTemplate = id;
+        SBPrint.save(id);
+        renderPrintSelector();
+    }
+    document.addEventListener("DOMContentLoaded", renderPrintSelector);
 
     // ── Save & Print ──
     async function saveAndPrint() {
@@ -927,7 +937,7 @@ select, .entry-input, .search-wrap input {
         try {
             currentInvNo = await commitInvNo(); // reserve the real invoice number now
             // FIX: save to "orders" collection (not "sales")
-            await db.collection("orders").add({
+            await sbAddDeliveredOrder({
                 invNo:     currentInvNo,
                 customer:  document.getElementById("custName").value || "Walk-in",
                 phone:     document.getElementById("custPhone").value || "",
@@ -1094,7 +1104,7 @@ select, .entry-input, .search-wrap input {
 
         try {
             currentInvNo = await commitInvNo();
-            await db.collection("orders").add({
+            await sbAddDeliveredOrder({
                 invNo: currentInvNo, customer, phone, items: cart, subtotal, oldDue, discount,
                 total: finalTotal, paid, due, status: "Delivered",
                 dateRaw: getInvoiceDateRaw(), date: getInvoiceDateStr(),
@@ -1410,7 +1420,7 @@ select, .entry-input, .search-wrap input {
         if (d.seal) _addSealSignature(doc, d, 104, footerY, [140,130,115]);
         footerY += d.qr ? 32 : (d.seal ? 26 : 4);
         doc.setTextColor(156,142,122); doc.setFontSize(7);
-        doc.text("🌿  " + d.store + "  — Thank you!", 74, footerY, {align:"center"});
+        doc.text(d.store + "  - Thank you!", 74, footerY, {align:"center"});
         _addWatermark(doc, d);
         return doc;
     }
@@ -1425,7 +1435,7 @@ select, .entry-input, .search-wrap input {
         doc.setTextColor(190,18,60); doc.setFontSize(16); doc.setFont("helvetica","bold");
         doc.text(d.store.toUpperCase(), 74, 22, {align:"center"});
         doc.setFontSize(7); doc.setFont("helvetica","normal"); doc.setTextColor(156,142,122);
-        doc.text("✦  INVOICE  ✦", 74, 28, {align:"center"});
+        doc.text("INVOICE", 74, 28, {align:"center"});
         doc.setDrawColor(253,164,175); doc.setLineWidth(0.5);
         doc.line(20, 31, 128, 31);
         doc.setTextColor(26,18,8); doc.setFontSize(8); doc.setFont("helvetica","bold");
@@ -1443,7 +1453,7 @@ select, .entry-input, .search-wrap input {
         footerY += d.qr ? 32 : (d.seal ? 26 : 6);
         doc.setDrawColor(253,164,175); doc.line(20, footerY, 128, footerY);
         doc.setTextColor(190,18,60); doc.setFontSize(7);
-        doc.text(`With love — ${d.store}  ♥`, 74, footerY+5, {align:"center"});
+        doc.text(`With love - ${d.store}`, 74, footerY+5, {align:"center"});
         _addWatermark(doc, d);
         return doc;
     }
@@ -1557,7 +1567,7 @@ select, .entry-input, .search-wrap input {
 
         try {
             currentInvNo = await commitInvNo(); // reserve the real invoice number now
-            await db.collection("orders").add({
+            await sbAddDeliveredOrder({
                 invNo: currentInvNo, customer, phone,
                 items: cart, subtotal, oldDue, discount,
                 total: finalTotal, paid, due,
@@ -1587,7 +1597,7 @@ select, .entry-input, .search-wrap input {
             setTimeout(() => {
                 const msg = `🥐 *${store}*\n📋 Invoice: *${currentInvNo}*\n👤 ${customer}\n💰 Total: ₹${finalTotal.toFixed(2)}\n${due > 0 ? `⚠️ Due: ₹${due.toFixed(2)}` : "✅ Fully Paid"}\n\n📎 PDF bill downloaded on your device.\nThank you! 🙏`;
                 const waUrl = phone
-                    ? `https://wa.me/91${phone.replace(/\D/g,"")}?text=${encodeURIComponent(msg)}`
+                    ? `https://wa.me/${sbWaPhone(phone)}?text=${encodeURIComponent(msg)}`
                     : `https://wa.me/?text=${encodeURIComponent(msg)}`;
                 window.open(waUrl, "_blank");
             }, 800);
@@ -1651,7 +1661,7 @@ select, .entry-input, .search-wrap input {
             `\nThank you! 🙏`;
 
         const url = phone
-            ? `https://wa.me/91${phone.replace(/\D/g,"")}?text=${encodeURIComponent(msg)}`
+            ? `https://wa.me/${sbWaPhone(phone)}?text=${encodeURIComponent(msg)}`
             : `https://wa.me/?text=${encodeURIComponent(msg)}`;
 
         window.open(url, "_blank");
@@ -1681,7 +1691,7 @@ select, .entry-input, .search-wrap input {
     // ── Logout ──
     function openLogout()    { document.getElementById("logoutModal").classList.add("active"); }
     function closeLogout()   { document.getElementById("logoutModal").classList.remove("active"); }
-    function confirmLogout() { localStorage.removeItem("loggedIn"); window.location.replace("index.html"); }
+    function confirmLogout() { sbLogout(); }
     function goPage(p)       { window.location.href = p; }
     window.onerror = (m, s, l) => console.error(m, s, l);
 </script>

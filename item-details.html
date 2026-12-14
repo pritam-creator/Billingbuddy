@@ -1,15 +1,25 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>
+/* Surjya Bakery shared helpers (fix v3) */
+function esc(v){return String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
+function jsArg(v){return JSON.stringify(String(v==null?"":v)).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"\\u003c");}
+(function(){try{var r=localStorage.getItem("userRole");var p=location.pathname.split("/").pop();
+if(r==="staff"&&(p==="settings.html"||p==="employees.html"))location.replace("dashboard.html");}catch(e){}})();
+</script>
+<script src="auth.js"></script>
+
     <link rel="manifest" href="manifest.json">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no">
     <title>Item Details - Surjya Bakery</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Sacramento&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
     <style>
         :root {
             --bg: #f8f5f0; --card-bg: #ffffff; --border: #ede8df;
@@ -21,7 +31,7 @@
         * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
         html { overflow-x: hidden; overscroll-behavior-y: contain; }
         img, svg, table, video, canvas { max-width: 100%; }
-        body { background: var(--bg); color: var(--text); min-height: 100vh; font-family: 'DM Sans', sans-serif; display: flex; justify-content: center; align-items: flex-start; padding: 28px 16px 60px; transition: background 0.3s; overflow-x: hidden; }
+        body { background: var(--bg); color: var(--text); min-height: 100vh; font-family: var(--font-body,'Nunito',system-ui,sans-serif); display: flex; justify-content: center; align-items: flex-start; padding: 28px 16px 60px; transition: background 0.3s; overflow-x: hidden; }
         body.dark { --bg: #0f1117; --card-bg: #1a1d27; --border: #2a2d3a; --text: #f0ece4; --sub: #6b6558; --accent-light: #1e1a10; }
 
         .page { width: 100%; max-width: 420px; }
@@ -30,7 +40,7 @@
         .back-header { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
         .back-btn { width: 38px; height: 38px; border-radius: 11px; border: 1px solid var(--border); background: var(--card-bg); cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--text); transition: all 0.2s; }
         .back-btn:hover { border-color: var(--accent); }
-        .back-header h2 { font-family: 'Playfair Display', serif; font-size: 20px; color: var(--text); }
+        .back-header h2 { font-family: var(--font-head,'Sacramento',cursive); font-size: 20px; color: var(--text); }
 
         /* Status badge */
         .status-badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 8px; font-size: 11px; font-weight: 700; margin-bottom: 16px; }
@@ -43,7 +53,7 @@
         .item-img i { font-size: 60px; opacity: 0.12; }
 
         .item-info { padding: 20px; }
-        .item-info h1 { font-family: 'Playfair Display', serif; font-size: 24px; margin-bottom: 4px; }
+        .item-info h1 { font-family: var(--font-head,'Sacramento',cursive); font-size: 24px; margin-bottom: 4px; }
         .item-price { font-size: 20px; font-weight: 700; color: var(--accent); }
         .item-category { font-size: 12px; color: var(--sub); margin-top: 4px; }
 
@@ -63,13 +73,13 @@
         .edit-card.visible { display: block; }
         .form-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; min-width: 0; }
         .form-group label { font-size: 11px; font-weight: 700; color: var(--sub); text-transform: uppercase; letter-spacing: 0.7px; }
-        .form-group input { width: 100%; min-width: 0; padding: 11px 14px; border-radius: 11px; border: 1.5px solid var(--border); background: var(--bg); color: var(--text); font-size: 14px; font-family: 'DM Sans', sans-serif; outline: none; transition: all 0.2s; }
+        .form-group input { width: 100%; min-width: 0; padding: 11px 14px; border-radius: 11px; border: 1.5px solid var(--border); background: var(--bg); color: var(--text); font-size: 14px; font-family: var(--font-body,'Nunito',system-ui,sans-serif); outline: none; transition: all 0.2s; }
         .form-group input:focus { border-color: var(--accent); background: var(--accent-light); }
 
         /* Buttons */
         .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
         .btn-full { grid-column: 1/-1; }
-        .btn { padding: 13px 16px; border: none; border-radius: 13px; font-size: 13.5px; font-weight: 700; font-family: 'DM Sans', sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 7px; transition: opacity 0.2s; }
+        .btn { padding: 13px 16px; border: none; border-radius: 13px; font-size: 13.5px; font-weight: 700; font-family: var(--font-body,'Nunito',system-ui,sans-serif); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 7px; transition: opacity 0.2s; }
         .btn:active { transform: scale(0.97); }
         .btn-primary { background: var(--text); color: #fff; }
         .btn-primary:hover { opacity: 0.85; }
@@ -84,7 +94,7 @@
         .modal-card h3 { font-size: 17px; font-weight: 700; margin-bottom: 8px; color: var(--text); }
         .modal-card p  { font-size: 13px; color: var(--sub); margin-bottom: 22px; }
         .modal-btns { display: flex; gap: 10px; }
-        .modal-btn  { flex: 1; padding: 12px; border-radius: 12px; border: none; font-weight: 700; cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: 13px; }
+        .modal-btn  { flex: 1; padding: 12px; border-radius: 12px; border: none; font-weight: 700; cursor: pointer; font-family: var(--font-body,'Nunito',system-ui,sans-serif); font-size: 13px; }
         .mbtn-confirm { background: var(--danger); color: #fff; }
         .mbtn-cancel  { background: var(--border); color: var(--text); }
 
@@ -97,7 +107,7 @@
 ═══════════════════════════════════════════ */
 
 /* ── 1. Typography scale — standardize ── */
-.page-title, .welcome-msg { font-size: 21px !important; }
+.page-title, .welcome-msg { font-size: 30px !important; }
 .section-label { font-size: 11px !important; letter-spacing: 0.9px !important; }
 .card-info p, .stat-card p, .sum-stat p { font-size: 11px !important; letter-spacing: 0.5px !important; }
 .card-info h3, .stat-card h3 { font-size: 20px !important; }
@@ -173,10 +183,15 @@ select, .entry-input, .phone-input,
 /* ── 6. Input padding — consistent ── */
 input[type="text"], input[type="number"],
 input[type="tel"], input[type="password"],
-select, .entry-input, .search-wrap input {
+select, .entry-input {
     padding: 12px 14px !important;
     font-size: 14px !important;
 }
+/* icon wale search box: icon ke liye left padding bachao (pehle icon text ke upar aa jata tha) */
+.search-wrap input, .search-bar input { padding: 12px 14px 12px 40px !important; }
+/* chhote boxes (PIN / qty) me bada padding text kaat deta tha */
+input.pin-input { padding: 0 !important; font-size: 20px !important; }
+input.qty-input { padding: 0 4px !important; }
 
 /* ── 7. Card padding — consistent ── */
 .card { padding: 18px 20px !important; }
@@ -197,7 +212,8 @@ select, .entry-input, .search-wrap input {
 .stock-badge { padding: 3px 8px !important; font-size: 10.5px !important; }
 
 /* ── 10. Section label spacing ── */
-.section-label { margin-bottom: 12px !important; margin-top: 4px !important; }
+.section-label { margin-bottom: 12px !important; margin-top: 22px !important; }
+.section-label:first-child { margin-top: 4px !important; }
 
 /* ── 11. Modal sheet consistent padding ── */
 .modal-sheet { padding: 26px 22px 36px !important; }
@@ -336,7 +352,7 @@ select, .entry-input, .search-wrap input {
         document.getElementById("stockVal").innerText     = currentStock;
 
         if (itemData.photo) {
-            document.getElementById("itemImg").innerHTML = `<img src="${itemData.photo}" alt="${itemData.name}">`;
+            document.getElementById("itemImg").innerHTML = `<img src="${esc(itemData.photo)}" alt="${esc(itemData.name)}">`;
         }
 
         const isLow = currentStock < 10;

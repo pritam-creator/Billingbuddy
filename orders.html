@@ -1,15 +1,25 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>
+/* Surjya Bakery shared helpers (fix v3) */
+function esc(v){return String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
+function jsArg(v){return JSON.stringify(String(v==null?"":v)).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"\\u003c");}
+(function(){try{var r=localStorage.getItem("userRole");var p=location.pathname.split("/").pop();
+if(r==="staff"&&(p==="settings.html"||p==="employees.html"))location.replace("dashboard.html");}catch(e){}})();
+</script>
+<script src="auth.js"></script>
+
     <link rel="manifest" href="manifest.json">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no">
     <title>Orders - Surjya Bakery</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Sacramento&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.23/jspdf.plugin.autotable.min.js"></script>
     <style>
@@ -26,7 +36,7 @@
         * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
         html { overflow-x: hidden; overscroll-behavior-y: contain; }
         img, svg, table, video, canvas { max-width: 100%; }
-        body { background: var(--bg); color: var(--text); min-height: 100vh; font-family: 'DM Sans', sans-serif; transition: background 0.3s, color 0.3s; overflow-x: hidden; }
+        body { background: var(--bg); color: var(--text); min-height: 100vh; font-family: var(--font-body,'Nunito',system-ui,sans-serif); transition: background 0.3s, color 0.3s; overflow-x: hidden; }
         body.dark { --bg: #0f1117; --sidebar-bg: #1a1d27; --card-bg: #1a1d27; --border: #2a2d3a; --text: #f0ece4; --sub: #6b6558; --accent-light: #1e1a10; }
 
         .app { display: flex; height: 100vh; overflow: hidden; }
@@ -44,7 +54,7 @@
         .menu li.active { background: var(--text); color: #fff; }
         body.dark .menu li.active { background: var(--accent); color: #fff; }
         .sidebar-footer { padding: 14px 8px 0; border-top: 1px solid var(--border); margin-top: 12px; }
-        .sidebar-footer button { width: 100%; padding: 11px; border-radius: 12px; border: none; background: var(--danger-bg); color: var(--danger); font-size: 13px; font-weight: 600; cursor: pointer; font-family: 'DM Sans', sans-serif; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .sidebar-footer button { width: 100%; padding: 11px; border-radius: 12px; border: none; background: var(--danger-bg); color: var(--danger); font-size: 13px; font-weight: 600; cursor: pointer; font-family: var(--font-body,'Nunito',system-ui,sans-serif); display: flex; align-items: center; justify-content: center; gap: 8px; }
 
         /* Content */
         .content { flex: 1; padding: 28px 36px 100px; margin-left: var(--sidebar-w); overflow-y: auto; }
@@ -53,7 +63,7 @@
         .top-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
         .header-left { display: flex; align-items: center; gap: 14px; }
         #menuBtn { font-size: 20px; cursor: pointer; display: none; color: var(--text); }
-        .page-title { font-family: 'Playfair Display', serif; font-size: 22px; color: var(--text); }
+        .page-title { font-family: var(--font-head,'Sacramento',cursive); font-size: 22px; color: var(--text); }
         .page-sub { font-size: 12px; color: var(--sub); margin-top: 3px; font-weight: 500; }
         .icon-btn { width: 38px; height: 38px; border-radius: 11px; border: 1px solid var(--border); background: var(--card-bg); cursor: pointer; font-size: 15px; display: flex; align-items: center; justify-content: center; color: var(--text); transition: all 0.2s; }
         .icon-btn:hover { border-color: var(--accent); }
@@ -101,7 +111,7 @@
 
         /* Action buttons */
         .action-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
-        .act-btn { padding: 10px 8px; border-radius: 10px; border: none; font-size: 11.5px; font-weight: 700; cursor: pointer; font-family: 'DM Sans', sans-serif; display: flex; align-items: center; justify-content: center; gap: 5px; transition: opacity 0.2s; }
+        .act-btn { padding: 10px 8px; border-radius: 10px; border: none; font-size: 11.5px; font-weight: 700; cursor: pointer; font-family: var(--font-body,'Nunito',system-ui,sans-serif); display: flex; align-items: center; justify-content: center; gap: 5px; transition: opacity 0.2s; }
         .act-btn:active { transform: scale(0.95); }
         .act-btn:disabled { opacity: 0.35; cursor: not-allowed; }
         .btn-view     { background: var(--bg); color: var(--sub); border: 1px solid var(--border); }
@@ -126,12 +136,12 @@
 
         /* Invoice view */
         .inv-header { text-align: center; margin-bottom: 18px; }
-        .inv-header h2 { font-family: 'Playfair Display', serif; font-size: 20px; color: var(--text); }
+        .inv-header h2 { font-family: var(--font-head,'Sacramento',cursive); font-size: 20px; color: var(--text); }
         .inv-header p  { font-size: 12px; color: var(--sub); margin-top: 4px; }
         .inv-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px dashed var(--border); font-size: 13.5px; }
         .inv-row:last-of-type { border-bottom: none; }
         .inv-total { display: flex; justify-content: space-between; font-size: 18px; font-weight: 800; color: var(--text); margin-top: 14px; padding-top: 14px; border-top: 2px solid var(--border); }
-        .btn-close-inv { width: 100%; padding: 13px; margin-top: 18px; border: none; border-radius: 12px; background: var(--border); color: var(--text); font-size: 13.5px; font-weight: 700; font-family: 'DM Sans', sans-serif; cursor: pointer; }
+        .btn-close-inv { width: 100%; padding: 13px; margin-top: 18px; border: none; border-radius: 12px; background: var(--border); color: var(--text); font-size: 13.5px; font-weight: 700; font-family: var(--font-body,'Nunito',system-ui,sans-serif); cursor: pointer; }
 
         /* Confirm modal */
         .confirm-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.45); backdrop-filter: blur(5px); display: none; justify-content: center; align-items: center; z-index: 3000; }
@@ -140,7 +150,7 @@
         .confirm-card h3 { font-size: 16px; font-weight: 700; color: var(--text); margin-bottom: 8px; }
         .confirm-card p  { font-size: 13px; color: var(--sub); margin-bottom: 20px; }
         .confirm-btns { display: flex; gap: 10px; }
-        .conf-btn { flex: 1; padding: 12px; border-radius: 12px; border: none; font-weight: 700; cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: 13px; }
+        .conf-btn { flex: 1; padding: 12px; border-radius: 12px; border: none; font-weight: 700; cursor: pointer; font-family: var(--font-body,'Nunito',system-ui,sans-serif); font-size: 13px; }
         .conf-ok  { background: var(--danger); color: #fff; }
         .conf-no  { background: var(--border); color: var(--text); }
 
@@ -163,7 +173,7 @@
 ═══════════════════════════════════════════ */
 
 /* ── 1. Typography scale — standardize ── */
-.page-title, .welcome-msg { font-size: 21px !important; }
+.page-title, .welcome-msg { font-size: 30px !important; }
 .section-label { font-size: 11px !important; letter-spacing: 0.9px !important; }
 .card-info p, .stat-card p, .sum-stat p { font-size: 11px !important; letter-spacing: 0.5px !important; }
 .card-info h3, .stat-card h3 { font-size: 20px !important; }
@@ -239,10 +249,15 @@ select, .entry-input, .phone-input,
 /* ── 6. Input padding — consistent ── */
 input[type="text"], input[type="number"],
 input[type="tel"], input[type="password"],
-select, .entry-input, .search-wrap input {
+select, .entry-input {
     padding: 12px 14px !important;
     font-size: 14px !important;
 }
+/* icon wale search box: icon ke liye left padding bachao (pehle icon text ke upar aa jata tha) */
+.search-wrap input, .search-bar input { padding: 12px 14px 12px 40px !important; }
+/* chhote boxes (PIN / qty) me bada padding text kaat deta tha */
+input.pin-input { padding: 0 !important; font-size: 20px !important; }
+input.qty-input { padding: 0 4px !important; }
 
 /* ── 7. Card padding — consistent ── */
 .card { padding: 18px 20px !important; }
@@ -263,7 +278,8 @@ select, .entry-input, .search-wrap input {
 .stock-badge { padding: 3px 8px !important; font-size: 10.5px !important; }
 
 /* ── 10. Section label spacing ── */
-.section-label { margin-bottom: 12px !important; margin-top: 4px !important; }
+.section-label { margin-bottom: 12px !important; margin-top: 22px !important; }
+.section-label:first-child { margin-top: 4px !important; }
 
 /* ── 11. Modal sheet consistent padding ── */
 .modal-sheet { padding: 26px 22px 36px !important; }
@@ -493,7 +509,7 @@ select, .entry-input, .search-wrap input {
             const st = o.status || "Pending";
             if (st === "Pending")   pending++;
             if (st === "Preparing") preparing++;
-            revenue += parseFloat(o.total || 0);
+            revenue += sbSaleValue(o);
         });
         document.getElementById("statTotal").innerText    = allOrders.length;
         document.getElementById("statPending").innerText  = pending;
@@ -557,7 +573,7 @@ select, .entry-input, .search-wrap input {
                 <div class="order-top">
                     <div>
                         <div class="order-id">${displayId}${o.source === 'customer_portal' ? ' <span style="font-size:9px; background:#eff6ff; color:#2563eb; padding:2px 7px; border-radius:6px; font-weight:700; vertical-align:middle;">ONLINE</span>' : ''}</div>
-                        <div class="order-time">👤 ${customer}${phone ? ' · 📱 ' + phone : ''} · ${date}</div>
+                        <div class="order-time">👤 ${esc(customer)}${phone ? ' · 📱 ' + esc(phone) : ''} · ${esc(date)}</div>
                     </div>
                     <span class="status-pill ${pillClass}">${status}</span>
                 </div>
@@ -587,7 +603,16 @@ select, .entry-input, .search-wrap input {
     async function nextStep(id, current) {
         const idx = STEPS.indexOf(current);
         if (idx >= STEPS.length - 1) return;
-        await db.collection("orders").doc(id).update({ status: STEPS[idx + 1] });
+        const upd = { status: STEPS[idx + 1] };
+        if (upd.status === "Delivered") {
+            try {
+                const snap = await db.collection("orders").doc(id).get();
+                const o = snap.exists ? snap.data() : {};
+                if (!o.stockDeducted) { sbDeductStock(o.items || []); upd.stockDeducted = true; }
+                if (!o.ledgerPosted) sbPostOrderToLedger(id, o).catch(e => console.warn("ledger post failed:", e));
+            } catch (e) { console.warn(e); }
+        }
+        await db.collection("orders").doc(id).update(upd);
         if (navigator.vibrate) navigator.vibrate(40);
     }
 
@@ -601,7 +626,7 @@ select, .entry-input, .search-wrap input {
         document.getElementById("invItems").innerHTML = items.length
             ? items.map(i => `
                 <div class="inv-row">
-                    <span>${i.name} <span style="color:var(--sub); font-size:12px;">×${i.qty}</span></span>
+                    <span>${esc(i.name)} <span style="color:var(--sub); font-size:12px;">×${i.qty}</span></span>
                     <span style="font-weight:700;">₹${(parseFloat(i.price || 0) * parseFloat(i.qty || 1)).toLocaleString()}</span>
                 </div>`).join("")
             : `<p style="text-align:center; color:var(--sub); font-size:13px; padding:16px 0;">No items listed</p>`;
@@ -629,6 +654,12 @@ select, .entry-input, .search-wrap input {
     }
     document.getElementById("deleteConfirmBtn").onclick = async function () {
         if (!pendingDeleteId) return;
+        try {
+            const snap = await db.collection("orders").doc(pendingDeleteId).get();
+            const o = snap.exists ? snap.data() : null;
+            if (o && o.stockDeducted && !(o.returns && o.returns.length)) sbRestoreStock(o.items || []);
+            if (o) await sbReverseOrderLedger(o);
+        } catch (e) { console.warn(e); }
         await db.collection("orders").doc(pendingDeleteId).delete();
         closeDeleteModal();
     };
@@ -666,7 +697,7 @@ select, .entry-input, .search-wrap input {
         doc.setTextColor(26,18,8);
         doc.setFontSize(9); doc.setFont("helvetica","bold"); doc.text("Bill To", 10, 30);
         doc.setFont("helvetica","normal"); doc.text(customer, 10, 36);
-        if (phone) doc.text("📱 " + phone, 10, 41);
+        if (phone) doc.text("Ph: " + phone, 10, 41);
         doc.setFont("helvetica","bold"); doc.text("Date", 138, 30, { align:"right" });
         doc.setFont("helvetica","normal"); doc.text(dateStr, 138, 36, { align:"right" });
 
@@ -694,7 +725,7 @@ select, .entry-input, .search-wrap input {
         doc.setFontSize(8); doc.setFont("helvetica","normal"); doc.setTextColor(26,18,8);
         doc.text(`Paid: Rs.${paid.toFixed(2)}`, 10, y+10);
         if (due > 0) { doc.setTextColor(220,38,38); doc.text(`Balance Due: Rs.${due.toFixed(2)}`, 10, y+16); }
-        else { doc.setTextColor(22,163,74); doc.text("✓ Fully Paid", 10, y+16); }
+        else { doc.setTextColor(22,163,74); doc.text("Fully Paid", 10, y+16); }
         doc.setTextColor(156,142,122); doc.setFontSize(7);
         doc.text(`Thank you for visiting ${store}!`, 74, y+24, { align:"center" });
 
@@ -705,7 +736,7 @@ select, .entry-input, .search-wrap input {
         setTimeout(() => {
             const msg = `🥐 *${store}*\n📋 Invoice: *${invNo}*\n👤 ${customer}\n📅 ${dateStr}\n💰 Total: ₹${total.toFixed(2)}\n${due > 0 ? `⚠️ Due: ₹${due.toFixed(2)}` : "✅ Fully Paid"}\n\n📎 Invoice PDF downloaded on your device.\nShare karo WhatsApp pe!\n\nThank you! 🙏`;
             const waUrl = phone
-                ? `https://wa.me/91${phone.replace(/\D/g,"")}?text=${encodeURIComponent(msg)}`
+                ? `https://wa.me/${sbWaPhone(phone)}?text=${encodeURIComponent(msg)}`
                 : `https://wa.me/?text=${encodeURIComponent(msg)}`;
             window.open(waUrl, "_blank");
         }, 800);
@@ -720,7 +751,7 @@ select, .entry-input, .search-wrap input {
         renderSubsList();
     });
 
-    function todayISOOrders() { return new Date().toISOString().slice(0, 10); }
+    function todayISOOrders() { return new Date(Date.now() - new Date().getTimezoneOffset()*60000).toISOString().slice(0, 10); }
 
     function openSubsModal() {
         document.getElementById("subCustName").value  = "";
@@ -762,7 +793,7 @@ select, .entry-input, .search-wrap input {
         const wrap = document.getElementById("subItemsList");
         wrap.innerHTML = subItemRows.map((row, idx) => `
             <div style="display:flex; gap:6px; margin-bottom:8px; align-items:center;">
-                <input type="text" placeholder="Item name" value="${row.name}" oninput="updateSubItemRow(${idx},'name',this.value)" style="flex:2; padding:8px 10px; border-radius:8px; border:1.5px solid var(--border); background:var(--card-bg); color:var(--text); font-size:13px;">
+                <input type="text" placeholder="Item name" value="${esc(row.name)}" oninput="updateSubItemRow(${idx},'name',this.value)" style="flex:2; padding:8px 10px; border-radius:8px; border:1.5px solid var(--border); background:var(--card-bg); color:var(--text); font-size:13px;">
                 <input type="number" min="1" placeholder="Qty" value="${row.qty}" oninput="updateSubItemRow(${idx},'qty',this.value)" style="flex:1; padding:8px 10px; border-radius:8px; border:1.5px solid var(--border); background:var(--card-bg); color:var(--text); font-size:13px;">
                 <input type="number" min="0" placeholder="Price" value="${row.price || ''}" oninput="updateSubItemRow(${idx},'price',this.value)" style="flex:1; padding:8px 10px; border-radius:8px; border:1.5px solid var(--border); background:var(--card-bg); color:var(--text); font-size:13px;">
                 <button type="button" onclick="removeSubItemRow(${idx})" style="background:none; border:none; color:var(--danger); cursor:pointer; padding:6px; font-size:14px;"><i class="fa-solid fa-xmark"></i></button>
@@ -779,12 +810,12 @@ select, .entry-input, .search-wrap input {
         const today = todayISOOrders();
         wrap.innerHTML = allSubs.map(sub => {
             const isDue    = sub.active !== false && sub.nextDate <= today;
-            const itemsTxt = (sub.items || []).map(i => `${i.name} ×${i.qty}`).join(", ");
+            const itemsTxt = (sub.items || []).map(i => `${esc(i.name)} ×${i.qty}`).join(", ");
             return `
             <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 12px; background:var(--bg); border-radius:10px; margin-bottom:8px;">
                 <div>
-                    <div style="font-weight:700; font-size:13px;">${sub.customer} ${isDue ? '<span style="color:var(--accent); font-size:10px; font-weight:800;">● DUE</span>' : ''}</div>
-                    <div style="font-size:11px; color:var(--sub); margin-top:2px;">${itemsTxt || "—"} · Next: ${sub.nextDate || "—"}</div>
+                    <div style="font-weight:700; font-size:13px;">${esc(sub.customer)} ${isDue ? '<span style="color:var(--accent); font-size:10px; font-weight:800;">● DUE</span>' : ''}</div>
+                    <div style="font-size:11px; color:var(--sub); margin-top:2px;">${itemsTxt || "—"} · Next: ${esc(sub.nextDate || "—")}</div>
                 </div>
                 <button onclick="deleteSubscription('${sub.id}')" title="Delete" style="background:none; border:none; color:var(--danger); cursor:pointer; padding:6px;"><i class="fa-solid fa-trash"></i></button>
             </div>`;
@@ -842,18 +873,24 @@ select, .entry-input, .search-wrap input {
         let created = 0;
         for (const sub of due) {
             try {
-                const total = (sub.items || []).reduce((s, i) => s + (parseFloat(i.price) || 0) * (parseFloat(i.qty) || 0), 0);
+                                const total = (sub.items || []).reduce((s, i) => s + (parseFloat(i.price) || 0) * (parseFloat(i.qty) || 0), 0);
+                // weekly yahan weekday list se chalta hai (roz check), monthly = agli mahine ki wahi tareekh
+                const nextStr = sub.frequency === "monthly" ? sbAddMonths(today, 1) : sbAddDays(today, 1);
+                const oldNext = sub.nextDate || today;
+                if (!(await sbClaimSubscription(sub.id, today, nextStr))) continue;   // kisi aur ne bana diya
+                try {
                 await db.collection("orders").add({
                     customer: sub.customer, phone: sub.phone || "",
                     items: sub.items, subtotal: total, oldDue: 0, discount: 0,
                     total, paid: 0, due: total,
-                    status: "Pending", date: new Date().toLocaleDateString("en-GB"),
+                    status: "Pending", dateRaw: today.replace(/-/g, ""), date: new Date().toLocaleDateString("en-GB"),
                     source: "subscription", subscriptionId: sub.id,
                     timestamp: firebase.firestore.FieldValue.serverTimestamp()
                 });
-                const next = new Date(sub.nextDate || today);
-                next.setDate(next.getDate() + 1);
-                await db.collection("subscriptions").doc(sub.id).update({ nextDate: next.toISOString().slice(0, 10) });
+                } catch (e) {   // order nahi bana -> nextDate wapas
+                    await db.collection("subscriptions").doc(sub.id).update({ nextDate: oldNext });
+                    throw e;
+                }
                 created++;
             } catch(e) { console.error("Order gen failed for", sub.id, e); }
         }
@@ -863,7 +900,7 @@ select, .entry-input, .search-wrap input {
     // ── Logout ──
     function openLogout()    { document.getElementById("logoutModal").classList.add("active"); }
     function closeLogout()   { document.getElementById("logoutModal").classList.remove("active"); }
-    function confirmLogout() { localStorage.removeItem("loggedIn"); window.location.replace("index.html"); }
+    function confirmLogout() { sbLogout(); }
     function goPage(p)       { window.location.href = p; }
     window.onerror = (m, s, l) => console.error(m, s, l);
 </script>

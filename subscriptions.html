@@ -1,15 +1,25 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>
+/* Surjya Bakery shared helpers (fix v3) */
+function esc(v){return String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
+function jsArg(v){return JSON.stringify(String(v==null?"":v)).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"\\u003c");}
+(function(){try{var r=localStorage.getItem("userRole");var p=location.pathname.split("/").pop();
+if(r==="staff"&&(p==="settings.html"||p==="employees.html"))location.replace("dashboard.html");}catch(e){}})();
+</script>
+<script src="auth.js"></script>
+
     <link rel="manifest" href="manifest.json">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no">
     <title>Subscriptions - Surjya Bakery</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Sacramento&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
     <link rel="stylesheet" href="animations.css">
     <style>
         :root {
@@ -24,7 +34,7 @@
         * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
         html { overflow-x: hidden; overscroll-behavior-y: contain; }
         img, svg, table, video, canvas { max-width: 100%; }
-        body { background: var(--bg); color: var(--text); min-height: 100vh; font-family: 'DM Sans', sans-serif; transition: background 0.3s, color 0.3s; overflow-x: hidden; }
+        body { background: var(--bg); color: var(--text); min-height: 100vh; font-family: var(--font-body,'Nunito',system-ui,sans-serif); transition: background 0.3s, color 0.3s; overflow-x: hidden; }
         body.dark { --bg: #0f1117; --sidebar-bg: #1a1d27; --card-bg: #1a1d27; --border: #2a2d3a; --text: #f0ece4; --sub: #6b6558; --accent-light: #1e1a10; }
 
         .app { display: flex; height: 100vh; overflow: hidden; }
@@ -40,7 +50,7 @@
         .menu li:hover { background: var(--border); color: var(--text); }
         .menu li.active { background: var(--accent); color: #fff; }
         .sidebar-footer { padding: 14px 8px 0; border-top: 1px solid var(--border); margin-top: 12px; }
-        .sidebar-footer button { width: 100%; padding: 11px; border-radius: 12px; border: none; background: var(--danger-bg); color: var(--danger); font-size: 13px; font-weight: 600; cursor: pointer; font-family: 'DM Sans', sans-serif; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .sidebar-footer button { width: 100%; padding: 11px; border-radius: 12px; border: none; background: var(--danger-bg); color: var(--danger); font-size: 13px; font-weight: 600; cursor: pointer; font-family: var(--font-body,'Nunito',system-ui,sans-serif); display: flex; align-items: center; justify-content: center; gap: 8px; }
 
         .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.2); opacity: 0; pointer-events: none; transition: 0.3s; z-index: 900; backdrop-filter: blur(4px); }
         .overlay.active { opacity: 1; pointer-events: all; }
@@ -50,11 +60,11 @@
         .top-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; }
         .header-left { display: flex; align-items: center; gap: 14px; }
         #menuBtn { font-size: 20px; cursor: pointer; display: none; color: var(--text); }
-        .page-title { font-family: 'Playfair Display', serif; font-size: 22px; color: var(--text); }
+        .page-title { font-family: var(--font-head,'Sacramento',cursive); font-size: 22px; color: var(--text); }
         .page-sub { font-size: 12.5px; color: var(--sub); margin-top: 2px; }
         .icon-btn { width: 38px; height: 38px; border-radius: 11px; border: 1px solid var(--border); background: var(--card-bg); cursor: pointer; font-size: 15px; display: flex; align-items: center; justify-content: center; color: var(--text); }
 
-        .btn-generate { position: relative; padding: 12px 18px; border: none; border-radius: 13px; background: var(--warn); color: #fff; font-size: 13.5px; font-weight: 700; cursor: pointer; font-family: 'DM Sans', sans-serif; display: flex; align-items: center; gap: 8px; }
+        .btn-generate { position: relative; padding: 12px 18px; border: none; border-radius: 13px; background: var(--warn); color: #fff; font-size: 13.5px; font-weight: 700; cursor: pointer; font-family: var(--font-body,'Nunito',system-ui,sans-serif); display: flex; align-items: center; gap: 8px; }
         .btn-generate .count-badge { background: #fff; color: var(--warn); border-radius: 20px; padding: 1px 8px; font-size: 11.5px; font-weight: 800; }
 
         .info-banner { background: var(--accent-light); border: 1px solid #fde68a; border-radius: 14px; padding: 12px 16px; font-size: 12.5px; color: #92400e; margin-bottom: 18px; line-height: 1.5; }
@@ -92,11 +102,11 @@
         .modal-sheet { background: var(--card-bg); border-radius: 26px 26px 0 0; width: 100%; max-width: 560px; padding: 28px 24px 40px; border: 1px solid var(--border); max-height: 92vh; overflow-y: auto; animation: slideUp 0.3s cubic-bezier(0.22,1,0.36,1); }
         @keyframes slideUp { from { transform: translateY(100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
         .modal-handle { width: 40px; height: 4px; background: var(--border); border-radius: 2px; margin: 0 auto 22px; }
-        .modal-title { font-family: 'Playfair Display', serif; font-size: 20px; color: var(--text); margin-bottom: 20px; }
+        .modal-title { font-family: var(--font-head,'Sacramento',cursive); font-size: 20px; color: var(--text); margin-bottom: 20px; }
         .form-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 14px; }
         .form-group label { font-size: 11px; font-weight: 700; color: var(--sub); text-transform: uppercase; letter-spacing: 0.5px; }
         .form-group { min-width: 0; }
-        .form-group input, .form-group select { width: 100%; min-width: 0; padding: 12px 14px; border: 1.5px solid var(--border); border-radius: 12px; background: var(--bg); color: var(--text); font-size: 14px; font-family: 'DM Sans', sans-serif; outline: none; }
+        .form-group input, .form-group select { width: 100%; min-width: 0; padding: 12px 14px; border: 1.5px solid var(--border); border-radius: 12px; background: var(--bg); color: var(--text); font-size: 14px; font-family: var(--font-body,'Nunito',system-ui,sans-serif); outline: none; }
         .form-group input:focus, .form-group select:focus { border-color: var(--accent); }
         .form-row { display: flex; gap: 10px; }
         .form-row .form-group { flex: 1; }
@@ -105,11 +115,11 @@
         .item-pick-row input[type="checkbox"] { width: 18px; height: 18px; }
         .item-pick-row .name { flex: 1; font-size: 13.5px; font-weight: 600; }
         .item-pick-row .price { font-size: 12px; color: var(--sub); }
-        .item-pick-row input[type="number"] { width: 56px; padding: 7px; border-radius: 8px; border: 1.5px solid var(--border); text-align: center; font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); }
+        .item-pick-row input[type="number"] { width: 56px; padding: 7px; border-radius: 8px; border: 1.5px solid var(--border); text-align: center; font-family: var(--font-body,'Nunito',system-ui,sans-serif); background: var(--bg); color: var(--text); }
 
-        .btn-save { width: 100%; padding: 15px; border: none; border-radius: 14px; background: var(--accent); color: #fff; font-size: 15px; font-weight: 800; font-family: 'DM Sans', sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 14px; }
+        .btn-save { width: 100%; padding: 15px; border: none; border-radius: 14px; background: var(--accent); color: #fff; font-size: 15px; font-weight: 800; font-family: var(--font-body,'Nunito',system-ui,sans-serif); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 14px; }
         .btn-save:disabled { opacity: 0.4; cursor: not-allowed; }
-        .btn-cancel-m { width: 100%; padding: 12px; margin-top: 8px; border: none; border-radius: 12px; background: transparent; color: var(--sub); font-size: 13px; font-weight: 600; cursor: pointer; font-family: 'DM Sans', sans-serif; }
+        .btn-cancel-m { width: 100%; padding: 12px; margin-top: 8px; border: none; border-radius: 12px; background: transparent; color: var(--sub); font-size: 13px; font-weight: 600; cursor: pointer; font-family: var(--font-body,'Nunito',system-ui,sans-serif); }
 
         .confirm-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); backdrop-filter: blur(6px); display: none; justify-content: center; align-items: center; z-index: 3000; }
         .confirm-overlay.active { display: flex; }
@@ -117,7 +127,7 @@
         .confirm-card h3 { font-size: 16px; font-weight: 700; color: var(--text); margin-bottom: 8px; }
         .confirm-card p  { font-size: 13px; color: var(--sub); margin-bottom: 20px; }
         .confirm-btns { display: flex; gap: 10px; }
-        .conf-btn { flex: 1; padding: 12px; border-radius: 12px; border: none; font-weight: 700; cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: 13px; }
+        .conf-btn { flex: 1; padding: 12px; border-radius: 12px; border: none; font-weight: 700; cursor: pointer; font-family: var(--font-body,'Nunito',system-ui,sans-serif); font-size: 13px; }
         .conf-no  { background: var(--border); color: var(--text); }
         .conf-ok  { background: var(--danger); color: #fff; }
 
@@ -127,7 +137,7 @@
         .logout-card h3 { font-size: 16px; font-weight: 700; margin-bottom: 8px; color: var(--text); }
         .logout-card p  { font-size: 13px; color: var(--sub); margin-bottom: 20px; }
         .logout-btns { display: flex; gap: 10px; }
-        .lbtn { flex: 1; padding: 12px; border-radius: 12px; border: none; font-weight: 700; font-family: 'DM Sans', sans-serif; cursor: pointer; font-size: 13px; }
+        .lbtn { flex: 1; padding: 12px; border-radius: 12px; border: none; font-weight: 700; font-family: var(--font-body,'Nunito',system-ui,sans-serif); cursor: pointer; font-size: 13px; }
         .lbtn-no  { background: var(--border); color: var(--text); }
         .lbtn-yes { background: var(--danger); color: #fff; }
 
@@ -322,7 +332,7 @@
     let pendingDelId  = null;
     let itemPickState = []; // [{id,name,price,checked,qty}]
 
-    function todayISO() { return new Date().toISOString().slice(0,10); }
+    function todayISO() { return new Date(Date.now() - new Date().getTimezoneOffset()*60000).toISOString().slice(0,10); }
 
     db.collection("items").where("type", "==", "Finished").onSnapshot(snap => {
         allItems = snap.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -347,7 +357,7 @@
         wrap.innerHTML = allSubs.map(sub => {
             const isPaused = sub.active === false;
             const isDue    = !isPaused && sub.nextDate <= today;
-            const itemsTxt = (sub.items || []).map(i => `${i.name} ×${i.qty}`).join(", ");
+            const itemsTxt = (sub.items || []).map(i => `${esc(i.name)} ×${i.qty}`).join(", ");
             const total    = (sub.items || []).reduce((s,i)=> s + i.price*i.qty, 0);
             return `
             <div class="client-card ${isDue ? 'due' : ''} ${isPaused ? 'paused' : ''}">
@@ -355,11 +365,11 @@
                     <div class="client-info">
                         <div class="client-avatar">${(sub.customer||"?")[0].toUpperCase()}</div>
                         <div>
-                            <div class="client-name">${sub.customer}
+                            <div class="client-name">${esc(sub.customer)}
                                 <span class="badge">${sub.frequency}</span>
                                 ${isPaused ? '<span class="badge badge-paused">Paused</span>' : isDue ? '<span class="badge badge-due">Due</span>' : ''}
                             </div>
-                            <div class="client-phone">${sub.phone ? "📱 " + sub.phone + " · " : ""}Next: ${formatDMY(sub.nextDate)}</div>
+                            <div class="client-phone">${sub.phone ? "📱 " + esc(sub.phone) + " · " : ""}Next: ${formatDMY(sub.nextDate)}</div>
                         </div>
                     </div>
                     <div class="client-actions">
@@ -391,7 +401,7 @@
         wrap.innerHTML = itemPickState.map((it, idx) => `
             <div class="item-pick-row">
                 <input type="checkbox" ${it.checked ? "checked" : ""} onchange="toggleItemPick(${idx}, this.checked)">
-                <span class="name">${it.name}</span>
+                <span class="name">${esc(it.name)}</span>
                 <span class="price">₹${it.price}</span>
                 <input type="number" min="1" value="${it.qty}" oninput="updateItemQty(${idx}, this.value)">
             </div>`).join("");
@@ -513,9 +523,15 @@
         let created = 0;
         for (const sub of due) {
             try {
-                const invNo = await commitInvNo();
-                const total = (sub.items || []).reduce((s,i)=> s + i.price*i.qty, 0);
-                await db.collection("orders").add({
+                                const total = (sub.items || []).reduce((s,i)=> s + i.price*i.qty, 0);
+                const freq  = sub.frequency;
+                const nextStr = freq === "weekly" ? sbAddDays(today, 7) : freq === "monthly" ? sbAddMonths(today, 1) : sbAddDays(today, 1);
+                const oldNext = sub.nextDate;
+                if (!(await sbClaimSubscription(sub.id, today, nextStr))) continue;   // duplicate order se bachao
+                let invNo;
+                try { invNo = await commitInvNo(); } catch (e) { await db.collection("subscriptions").doc(sub.id).update({ nextDate: oldNext }); throw e; }
+                try {
+                await sbAddDeliveredOrder({
                     invNo, customer: sub.customer, phone: sub.phone || "",
                     items: sub.items, subtotal: total, oldDue: 0, discount: 0,
                     total, paid: 0, due: total,
@@ -524,12 +540,10 @@
                     source: "subscription", subscriptionId: sub.id,
                     timestamp: firebase.firestore.FieldValue.serverTimestamp()
                 });
-                // Advance nextDate
-                const next = new Date(sub.nextDate);
-                if (sub.frequency === "daily")   next.setDate(next.getDate() + 1);
-                else if (sub.frequency === "weekly")  next.setDate(next.getDate() + 7);
-                else if (sub.frequency === "monthly") next.setMonth(next.getMonth() + 1);
-                await db.collection("subscriptions").doc(sub.id).update({ nextDate: next.toISOString().slice(0,10) });
+                                } catch (e) {   // order nahi bana -> nextDate wapas
+                    await db.collection("subscriptions").doc(sub.id).update({ nextDate: oldNext });
+                    throw e;
+                }
                 created++;
             } catch(e) { console.error("Order gen failed for", sub.id, e); }
         }
@@ -539,7 +553,7 @@
     // Logout
     function openLogout()    { document.getElementById("logoutModal").classList.add("active"); }
     function closeLogout()   { document.getElementById("logoutModal").classList.remove("active"); }
-    function confirmLogout() { localStorage.removeItem("loggedIn"); window.location.replace("index.html"); }
+    function confirmLogout() { sbLogout(); }
     function goPage(p)       { window.location.href = p; }
 </script>
 <script src="animations.js" defer></script>

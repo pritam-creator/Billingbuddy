@@ -1,15 +1,25 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>
+/* Surjya Bakery shared helpers (fix v3) */
+function esc(v){return String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
+function jsArg(v){return JSON.stringify(String(v==null?"":v)).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"\\u003c");}
+(function(){try{var r=localStorage.getItem("userRole");var p=location.pathname.split("/").pop();
+if(r==="staff"&&(p==="settings.html"||p==="employees.html"))location.replace("dashboard.html");}catch(e){}})();
+</script>
+<script src="auth.js"></script>
+
     <link rel="manifest" href="manifest.json">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no">
     <title>Cash Records - Surjya Bakery</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Sacramento&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
     <style>
         :root {
             --bg: #f8f5f0; --sidebar-bg: #ffffff; --card-bg: #ffffff;
@@ -22,7 +32,7 @@
         * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
         html { overflow-x: hidden; overscroll-behavior-y: contain; }
         img, svg, table, video, canvas { max-width: 100%; }
-        body { background: var(--bg); color: var(--text); min-height: 100vh; font-family: 'DM Sans', sans-serif; transition: background 0.3s, color 0.3s; overflow-x: hidden; }
+        body { background: var(--bg); color: var(--text); min-height: 100vh; font-family: var(--font-body,'Nunito',system-ui,sans-serif); transition: background 0.3s, color 0.3s; overflow-x: hidden; }
         body.dark { --bg: #0f1117; --sidebar-bg: #1a1d27; --card-bg: #1a1d27; --border: #2a2d3a; --text: #f0ece4; --sub: #6b6558; --accent-light: #1e1a10; }
 
         .app { display: flex; height: 100vh; overflow: hidden; }
@@ -40,7 +50,7 @@
         .menu li.active { background: var(--text); color: #fff; }
         body.dark .menu li.active { background: var(--accent); color: #fff; }
         .sidebar-footer { padding: 14px 8px 0; border-top: 1px solid var(--border); margin-top: 12px; }
-        .sidebar-footer button { width: 100%; padding: 11px; border-radius: 12px; border: none; background: var(--danger-bg); color: var(--danger); font-size: 13px; font-weight: 600; cursor: pointer; font-family: 'DM Sans', sans-serif; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .sidebar-footer button { width: 100%; padding: 11px; border-radius: 12px; border: none; background: var(--danger-bg); color: var(--danger); font-size: 13px; font-weight: 600; cursor: pointer; font-family: var(--font-body,'Nunito',system-ui,sans-serif); display: flex; align-items: center; justify-content: center; gap: 8px; }
 
         /* Content */
         .content { flex: 1; padding: 28px 36px 100px; margin-left: var(--sidebar-w); overflow-y: auto; }
@@ -49,7 +59,7 @@
         .top-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
         .header-left { display: flex; align-items: center; gap: 14px; }
         #menuBtn { font-size: 20px; cursor: pointer; display: none; color: var(--text); }
-        .page-title { font-family: 'Playfair Display', serif; font-size: 22px; color: var(--text); }
+        .page-title { font-family: var(--font-head,'Sacramento',cursive); font-size: 22px; color: var(--text); }
         .page-sub { font-size: 12px; color: var(--sub); margin-top: 3px; font-weight: 500; }
         .icon-btn { width: 38px; height: 38px; border-radius: 11px; border: 1px solid var(--border); background: var(--card-bg); cursor: pointer; font-size: 15px; display: flex; align-items: center; justify-content: center; color: var(--text); transition: all 0.2s; }
         .icon-btn:hover { border-color: var(--accent); }
@@ -81,7 +91,7 @@
 
         /* Filter tabs */
         .tab-scroll { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 14px; scrollbar-width: none; margin-bottom: 4px; -webkit-overflow-scrolling: touch; }
-        .tab { padding: 8px 18px; border-radius: 100px; background: var(--card-bg); border: 1.5px solid var(--border); font-size: 12.5px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: all 0.18s; color: var(--sub); font-family: 'DM Sans', sans-serif; }
+        .tab { padding: 8px 18px; border-radius: 100px; background: var(--card-bg); border: 1.5px solid var(--border); font-size: 12.5px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: all 0.18s; color: var(--sub); font-family: var(--font-body,'Nunito',system-ui,sans-serif); }
         .tab.active { background: var(--text); color: #fff; border-color: var(--text); }
         body.dark .tab.active { background: var(--accent); border-color: var(--accent); }
 
@@ -114,19 +124,19 @@
         .modal-sheet h3 { font-size: 17px; font-weight: 700; color: var(--text); margin-bottom: 18px; }
         .form-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; min-width: 0; }
         .form-group label { font-size: 11px; font-weight: 700; color: var(--sub); text-transform: uppercase; letter-spacing: 0.7px; }
-        .form-group input { width: 100%; min-width: 0; padding: 12px 14px; border-radius: 11px; border: 1.5px solid var(--border); background: var(--bg); color: var(--text); font-size: 14px; font-family: 'DM Sans', sans-serif; outline: none; transition: all 0.2s; }
+        .form-group input { width: 100%; min-width: 0; padding: 12px 14px; border-radius: 11px; border: 1.5px solid var(--border); background: var(--bg); color: var(--text); font-size: 14px; font-family: var(--font-body,'Nunito',system-ui,sans-serif); outline: none; transition: all 0.2s; }
         .form-group input:focus { border-color: var(--accent); background: var(--accent-light); }
 
         /* Type toggle */
         .type-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
-        .type-btn { padding: 13px; border-radius: 12px; border: 2px solid var(--border); background: var(--bg); color: var(--sub); font-size: 13px; font-weight: 700; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all 0.2s; }
+        .type-btn { padding: 13px; border-radius: 12px; border: 2px solid var(--border); background: var(--bg); color: var(--sub); font-size: 13px; font-weight: 700; cursor: pointer; font-family: var(--font-body,'Nunito',system-ui,sans-serif); transition: all 0.2s; }
         .type-btn.active-in  { border-color: var(--success); background: var(--success-bg); color: var(--success); }
         .type-btn.active-out { border-color: var(--danger);  background: var(--danger-bg);  color: var(--danger); }
 
-        .btn-save { width: 100%; padding: 14px; border: none; border-radius: 13px; background: var(--text); color: #fff; font-size: 14px; font-weight: 700; font-family: 'DM Sans', sans-serif; cursor: pointer; transition: opacity 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .btn-save { width: 100%; padding: 14px; border: none; border-radius: 13px; background: var(--text); color: #fff; font-size: 14px; font-weight: 700; font-family: var(--font-body,'Nunito',system-ui,sans-serif); cursor: pointer; transition: opacity 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px; }
         .btn-save:hover { opacity: 0.85; }
         .btn-save:disabled { opacity: 0.5; cursor: not-allowed; }
-        .btn-cancel-m { width: 100%; padding: 11px; border: none; border-radius: 12px; background: transparent; color: var(--sub); font-size: 13px; font-weight: 600; font-family: 'DM Sans', sans-serif; cursor: pointer; margin-top: 4px; }
+        .btn-cancel-m { width: 100%; padding: 11px; border: none; border-radius: 12px; background: transparent; color: var(--sub); font-size: 13px; font-weight: 600; font-family: var(--font-body,'Nunito',system-ui,sans-serif); cursor: pointer; margin-top: 4px; }
 
         /* Confirm modal */
         .confirm-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.45); backdrop-filter: blur(5px); display: none; justify-content: center; align-items: center; z-index: 3000; }
@@ -135,7 +145,7 @@
         .confirm-card h3 { font-size: 16px; font-weight: 700; color: var(--text); margin-bottom: 8px; }
         .confirm-card p  { font-size: 13px; color: var(--sub); margin-bottom: 20px; }
         .confirm-btns { display: flex; gap: 10px; }
-        .conf-btn { flex: 1; padding: 12px; border-radius: 12px; border: none; font-weight: 700; cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: 13px; }
+        .conf-btn { flex: 1; padding: 12px; border-radius: 12px; border: none; font-weight: 700; cursor: pointer; font-family: var(--font-body,'Nunito',system-ui,sans-serif); font-size: 13px; }
         .conf-ok  { background: var(--danger); color: #fff; }
         .conf-no  { background: var(--border); color: var(--text); }
 
@@ -156,7 +166,7 @@
 ═══════════════════════════════════════════ */
 
 /* ── 1. Typography scale — standardize ── */
-.page-title, .welcome-msg { font-size: 21px !important; }
+.page-title, .welcome-msg { font-size: 30px !important; }
 .section-label { font-size: 11px !important; letter-spacing: 0.9px !important; }
 .card-info p, .stat-card p, .sum-stat p { font-size: 11px !important; letter-spacing: 0.5px !important; }
 .card-info h3, .stat-card h3 { font-size: 20px !important; }
@@ -232,10 +242,15 @@ select, .entry-input, .phone-input,
 /* ── 6. Input padding — consistent ── */
 input[type="text"], input[type="number"],
 input[type="tel"], input[type="password"],
-select, .entry-input, .search-wrap input {
+select, .entry-input {
     padding: 12px 14px !important;
     font-size: 14px !important;
 }
+/* icon wale search box: icon ke liye left padding bachao (pehle icon text ke upar aa jata tha) */
+.search-wrap input, .search-bar input { padding: 12px 14px 12px 40px !important; }
+/* chhote boxes (PIN / qty) me bada padding text kaat deta tha */
+input.pin-input { padding: 0 !important; font-size: 20px !important; }
+input.qty-input { padding: 0 4px !important; }
 
 /* ── 7. Card padding — consistent ── */
 .card { padding: 18px 20px !important; }
@@ -256,7 +271,8 @@ select, .entry-input, .search-wrap input {
 .stock-badge { padding: 3px 8px !important; font-size: 10.5px !important; }
 
 /* ── 10. Section label spacing ── */
-.section-label { margin-bottom: 12px !important; margin-top: 4px !important; }
+.section-label { margin-bottom: 12px !important; margin-top: 22px !important; }
+.section-label:first-child { margin-top: 4px !important; }
 
 /* ── 11. Modal sheet consistent padding ── */
 .modal-sheet { padding: 26px 22px 36px !important; }
@@ -337,7 +353,7 @@ select, .entry-input, .search-wrap input {
             <div style="display:flex; gap:10px; align-items:flex-end; flex-wrap:wrap;">
                 <div style="flex:1; min-width:140px;">
                     <label style="font-size:11px; font-weight:700; color:var(--sub); text-transform:uppercase; display:block; margin-bottom:6px;">Month</label>
-                    <input type="month" id="reportMonth" style="width:100%; padding:11px 12px; border-radius:10px; border:1.5px solid var(--border); font-family:'DM Sans',sans-serif; font-size:14px; background:var(--card-bg); color:var(--text);">
+                    <input type="month" id="reportMonth" style="width:100%; padding:11px 12px; border-radius:10px; border:1.5px solid var(--border); font-family: var(--font-body,'Nunito',system-ui,sans-serif); font-size:14px; background:var(--card-bg); color:var(--text);">
                 </div>
                 <button class="report-btn" onclick="generatePnlReport()">
                     <i class="fa-solid fa-chart-pie"></i>&nbsp; P&amp;L Report
@@ -483,7 +499,7 @@ select, .entry-input, .search-wrap input {
         allItemsMap = {};
         snap.docs.forEach(d => { const it = d.data(); allItemsMap[(it.name||"").trim().toLowerCase()] = it; });
     });
-    document.getElementById("reportMonth").value = new Date().toISOString().slice(0,7);
+    document.getElementById("reportMonth").value = new Date(Date.now() - new Date().getTimezoneOffset()*60000).toISOString().slice(0,7);
 
     db.collection("cashflow").orderBy("timestamp", "desc").onSnapshot(snap => {
         allRecords = snap.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -532,8 +548,8 @@ select, .entry-input, .search-wrap input {
                         <i class="fa-solid ${isIn ? 'fa-arrow-down' : 'fa-arrow-up'}"></i>
                     </div>
                     <div>
-                        <div class="rec-title">${r.title || "Transaction"}</div>
-                        <div class="rec-date">${r.date || "—"}</div>
+                        <div class="rec-title">${esc(r.title || "Transaction")}</div>
+                        <div class="rec-date">${esc(r.date || "—")}</div>
                     </div>
                 </div>
                 <div style="display:flex; align-items:center;">
@@ -612,7 +628,7 @@ select, .entry-input, .search-wrap input {
         const ymCompact = ym.replace("-", "");
 
         const monthOrders = allOrders.filter(o => String(o.dateRaw || "").startsWith(ymCompact));
-        const revenue = monthOrders.reduce((s,o) => s + parseFloat(o.total || 0), 0);
+        const revenue = monthOrders.reduce((s,o) => s + sbSaleValue(o), 0);
 
         let cogs = 0, uncosted = 0;
         monthOrders.forEach(o => {
@@ -680,7 +696,7 @@ select, .entry-input, .search-wrap input {
 
     function openLogout()    { document.getElementById("logoutModal").classList.add("active"); }
     function closeLogout()   { document.getElementById("logoutModal").classList.remove("active"); }
-    function confirmLogout() { localStorage.removeItem("loggedIn"); window.location.replace("index.html"); }
+    function confirmLogout() { sbLogout(); }
     function goPage(p)       { window.location.href = p; }
     window.onerror = (m, s, l) => console.error(m, s, l);
 </script>

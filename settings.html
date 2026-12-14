@@ -1,16 +1,26 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>
+/* Surjya Bakery shared helpers (fix v3) */
+function esc(v){return String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
+function jsArg(v){return JSON.stringify(String(v==null?"":v)).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"\\u003c");}
+(function(){try{var r=localStorage.getItem("userRole");var p=location.pathname.split("/").pop();
+if(r==="staff"&&(p==="settings.html"||p==="employees.html"))location.replace("dashboard.html");}catch(e){}})();
+</script>
+<script src="auth.js"></script>
+
     <link rel="manifest" href="manifest.json">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no">
     <title>Settings - Surjya Bakery</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Sacramento&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
 
     <style>
         :root {
@@ -24,7 +34,7 @@
         * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
         html { overflow-x: hidden; overscroll-behavior-y: contain; }
         img, svg, table, video, canvas { max-width: 100%; }
-        body { background: var(--bg); color: var(--text); min-height: 100vh; font-family: 'DM Sans', sans-serif; transition: background 0.3s, color 0.3s; overflow-x: hidden; }
+        body { background: var(--bg); color: var(--text); min-height: 100vh; font-family: var(--font-body,'Nunito',system-ui,sans-serif); transition: background 0.3s, color 0.3s; overflow-x: hidden; }
         body.dark { --bg: #0f1117; --sidebar-bg: #1a1d27; --card-bg: #1a1d27; --border: #2a2d3a; --text: #f0ece4; --sub: #6b6558; --accent-light: #1e1a10; }
 
         .app { display: flex; height: 100vh; overflow: hidden; }
@@ -58,7 +68,7 @@
             width: 100%; padding: 11px; border-radius: 12px; border: none;
             background: var(--danger-bg); color: var(--danger);
             font-size: 13px; font-weight: 600; cursor: pointer;
-            font-family: 'DM Sans', sans-serif;
+            font-family: var(--font-body,'Nunito',system-ui,sans-serif);
             display: flex; align-items: center; justify-content: center; gap: 8px;
         }
 
@@ -67,7 +77,7 @@
         .top-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 28px; }
         .header-left { display: flex; align-items: center; gap: 14px; }
         #menuBtn { font-size: 20px; cursor: pointer; display: none; color: var(--text); }
-        .page-title { font-family: 'Playfair Display', serif; font-size: 22px; color: var(--text); }
+        .page-title { font-family: var(--font-head,'Sacramento',cursive); font-size: 22px; color: var(--text); }
         .page-sub { font-size: 12px; color: var(--sub); margin-top: 3px; font-weight: 500; }
 
         .icon-btn {
@@ -104,7 +114,7 @@
             width: 100%; padding: 12px 14px; border-radius: 12px;
             border: 1.5px solid var(--border); background: var(--bg);
             color: var(--text); font-size: 14px; font-weight: 500;
-            font-family: 'DM Sans', sans-serif; outline: none; transition: all 0.2s;
+            font-family: var(--font-body,'Nunito',system-ui,sans-serif); outline: none; transition: all 0.2s;
         }
         input:focus { border-color: var(--accent); background: var(--accent-light); box-shadow: 0 0 0 3px rgba(200,134,10,0.1); }
         input::placeholder { color: var(--sub); font-weight: 400; }
@@ -112,7 +122,7 @@
         .btn-save {
             padding: 13px 28px; border: none; border-radius: 13px;
             background: var(--text); color: #fff;
-            font-size: 13px; font-weight: 700; font-family: 'DM Sans', sans-serif;
+            font-size: 13px; font-weight: 700; font-family: var(--font-body,'Nunito',system-ui,sans-serif);
             cursor: pointer; transition: opacity 0.2s;
             display: inline-flex; align-items: center; gap: 8px;
         }
@@ -135,7 +145,7 @@
         .btn-outline {
             padding: 13px 16px; background: var(--bg); border: 1.5px solid var(--border);
             border-radius: 13px; color: var(--text); font-size: 13px; font-weight: 600;
-            font-family: 'DM Sans', sans-serif; cursor: pointer; transition: all 0.2s;
+            font-family: var(--font-body,'Nunito',system-ui,sans-serif); cursor: pointer; transition: all 0.2s;
             display: flex; align-items: center; justify-content: center; gap: 8px;
         }
         .btn-outline:hover { border-color: var(--accent); background: var(--accent-light); }
@@ -148,7 +158,7 @@
         .modal-card h3 { font-size: 17px; font-weight: 700; margin-bottom: 8px; color: var(--text); }
         .modal-card p  { font-size: 13px; color: var(--sub); margin-bottom: 22px; }
         .modal-btns { display: flex; gap: 10px; }
-        .modal-btn  { flex: 1; padding: 12px; border-radius: 12px; border: none; font-weight: 700; cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: 13px; }
+        .modal-btn  { flex: 1; padding: 12px; border-radius: 12px; border: none; font-weight: 700; cursor: pointer; font-family: var(--font-body,'Nunito',system-ui,sans-serif); font-size: 13px; }
         .btn-confirm { background: var(--danger); color: #fff; }
         .btn-cancel  { background: var(--border); color: var(--text); }
 
@@ -167,7 +177,7 @@
 ═══════════════════════════════════════════ */
 
 /* ── 1. Typography scale — standardize ── */
-.page-title, .welcome-msg { font-size: 21px !important; }
+.page-title, .welcome-msg { font-size: 30px !important; }
 .section-label { font-size: 11px !important; letter-spacing: 0.9px !important; }
 .card-info p, .stat-card p, .sum-stat p { font-size: 11px !important; letter-spacing: 0.5px !important; }
 .card-info h3, .stat-card h3 { font-size: 20px !important; }
@@ -243,10 +253,15 @@ select, .entry-input, .phone-input,
 /* ── 6. Input padding — consistent ── */
 input[type="text"], input[type="number"],
 input[type="tel"], input[type="password"],
-select, .entry-input, .search-wrap input {
+select, .entry-input {
     padding: 12px 14px !important;
     font-size: 14px !important;
 }
+/* icon wale search box: icon ke liye left padding bachao (pehle icon text ke upar aa jata tha) */
+.search-wrap input, .search-bar input { padding: 12px 14px 12px 40px !important; }
+/* chhote boxes (PIN / qty) me bada padding text kaat deta tha */
+input.pin-input { padding: 0 !important; font-size: 20px !important; }
+input.qty-input { padding: 0 4px !important; }
 
 /* ── 7. Card padding — consistent ── */
 .card { padding: 18px 20px !important; }
@@ -267,7 +282,8 @@ select, .entry-input, .search-wrap input {
 .stock-badge { padding: 3px 8px !important; font-size: 10.5px !important; }
 
 /* ── 10. Section label spacing ── */
-.section-label { margin-bottom: 12px !important; margin-top: 4px !important; }
+.section-label { margin-bottom: 12px !important; margin-top: 22px !important; }
+.section-label:first-child { margin-top: 4px !important; }
 
 /* ── 11. Modal sheet consistent padding ── */
 .modal-sheet { padding: 26px 22px 36px !important; }
@@ -382,7 +398,7 @@ select, .entry-input, .search-wrap input {
                     <label>Business Logo</label>
                     <input type="file" id="logoFile" accept="image/*" onchange="handleImageUpload(event,'logo')">
                     <div id="logoPreviewWrap" style="display:none; margin-top:10px; align-items:center; gap:12px;">
-                        <img id="logoPreview" style="width:64px; height:64px; object-fit:contain; border-radius:12px; border:1.5px solid var(--border); background:#fff;">
+                        <img id="logoPreview" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="Preview" style="width:64px; height:64px; object-fit:contain; border-radius:12px; border:1.5px solid var(--border); background:#fff;">
                         <button type="button" class="btn-outline" style="padding:8px 14px; font-size:12px;" onclick="removeImage('logo')">
                             <i class="fa-solid fa-trash"></i> Remove
                         </button>
@@ -392,7 +408,7 @@ select, .entry-input, .search-wrap input {
                     <label>Seal &amp; Signature</label>
                     <input type="file" id="sealFile" accept="image/*" onchange="handleImageUpload(event,'seal')">
                     <div id="sealPreviewWrap" style="display:none; margin-top:10px; align-items:center; gap:12px;">
-                        <img id="sealPreview" style="width:90px; height:54px; object-fit:contain; border-radius:8px; border:1.5px solid var(--border); background:#fff;">
+                        <img id="sealPreview" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="Preview" style="width:90px; height:54px; object-fit:contain; border-radius:8px; border:1.5px solid var(--border); background:#fff;">
                         <button type="button" class="btn-outline" style="padding:8px 14px; font-size:12px;" onclick="removeImage('seal')">
                             <i class="fa-solid fa-trash"></i> Remove
                         </button>
@@ -460,27 +476,12 @@ select, .entry-input, .search-wrap input {
 
         <span class="section-label">Security</span>
         <div class="settings-card" id="managerPinCard">
-            <h3><i class="fa-solid fa-user-shield"></i> Manager PIN</h3>
-            <p style="font-size:13px; color:var(--sub); margin-bottom:14px;">Manager login ke liye alag PIN set karein. Manager ko Invoice History nahi dikhegi.</p>
-            <div class="form-grid">
-                <div class="form-group">
-                    <label>Manager PIN (4 digits)</label>
-                    <input type="password" id="managerPinInput" placeholder="New Manager PIN" maxlength="4" inputmode="numeric" autocomplete="off">
-                </div>
-                <div class="form-group">
-                    <label>Confirm Manager PIN</label>
-                    <input type="password" id="managerPinConfirm" placeholder="Confirm PIN" maxlength="4" inputmode="numeric" autocomplete="off">
-                </div>
+            <h3><i class="fa-solid fa-user-shield"></i> Logins &amp; PIN</h3>
+            <p style="font-size:13px; color:var(--sub); margin-bottom:14px;">Staff aur Manager ke login <b>Employees</b> page me gear icon se bante hain (ID + 6-digit PIN). Apna PIN badalne ke liye neeche button dabao.</p>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <button class="btn-save" onclick="location.href='reset-pin.html'" style="width:auto;padding:10px 20px;"><i class="fa-solid fa-key"></i> Change My PIN</button>
+                <button class="btn-outline" onclick="location.href='employees.html'" style="padding:10px 20px;"><i class="fa-solid fa-users"></i> Manage Logins</button>
             </div>
-            <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap;">
-                <button class="btn-save" id="saveMgrPinBtn" onclick="saveManagerPin()" style="width:auto;padding:10px 20px;">
-                    <i class="fa-solid fa-floppy-disk"></i> Save Manager PIN
-                </button>
-                <button class="btn-outline" id="removeMgrPinBtn" onclick="removeManagerPin()" style="padding:10px 20px;">
-                    <i class="fa-solid fa-trash"></i> Remove Manager PIN
-                </button>
-            </div>
-            <div id="mgrPinStatus" style="font-size:13px;margin-top:10px;font-weight:600;"></div>
         </div>
 
         <span class="section-label">App</span>
@@ -700,11 +701,11 @@ select, .entry-input, .search-wrap input {
         const cols = ["items", "orders", "cashflow", "ledger", "customers", "employees",
                       "clientRates", "deliveries", "expenses", "livesales", "production", "settings",
                       "loyalty", "creditNotes", "subscriptions", "suppliers", "supplierLedger"];
-        let allData = { backupDate: new Date().toISOString() };
+        let allData = { backupDate: new Date(Date.now() - new Date().getTimezoneOffset()*60000).toISOString() };
         for (let col of cols) {
             try {
                 const snap = await db.collection(col).get();
-                allData[col] = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                allData[col] = snap.docs.filter(d => !(col === "settings" && d.id === "admin")).map(d => ({ id: d.id, ...d.data() }));
             } catch (e) {
                 allData[col] = []; // collection may not exist yet — skip safely
             }
@@ -720,57 +721,44 @@ select, .entry-input, .search-wrap input {
         const reader = new FileReader();
         reader.onload = async function (e) {
             try {
-                const data = JSON.parse(e.target.result);
+                                const data = JSON.parse(e.target.result);
+                if (localStorage.getItem("userRole") !== "admin") return alert("Restore sirf Admin kar sakta hai.");
                 if (confirm("Dhyan de! Ye action purane data ko overwrite kar sakta hai. Continue?")) {
+                    const ALLOWED = ["items","orders","cashflow","ledger","customers","employees","clientRates","deliveries","expenses",
+                                     "livesales","production","settings","loyalty","creditNotes","subscriptions","suppliers","supplierLedger"];
+                    // Backup JSON me Timestamp {seconds, nanoseconds} ban jata hai -> wapas asli Timestamp banao
+                    const revive = v => {
+                        if (Array.isArray(v)) return v.map(revive);
+                        if (v && typeof v === "object") {
+                            if (typeof v.seconds === "number" && typeof v.nanoseconds === "number")
+                                return new firebase.firestore.Timestamp(v.seconds, v.nanoseconds);
+                            const o = {}; for (const k in v) o[k] = revive(v[k]); return o;
+                        }
+                        return v;
+                    };
+                    let ok = 0, failed = 0;
                     for (let col in data) {
-                        if (Array.isArray(data[col])) {
-                            for (let item of data[col]) {
-                                const { id, ...rest } = item;
-                                await db.collection(col).doc(id || undefined).set(rest);
-                            }
+                        if (!ALLOWED.includes(col) || !Array.isArray(data[col])) continue;   // users/meta kabhi restore nahi hote
+                        for (let item of data[col]) {
+                            const { id, ...rest } = item;
+                            if (col === "settings" && id === "admin") continue;              // purane plain-text PIN wapas na aayein
+                            if (col === "employees") { delete rest.pin; delete rest.loginUid; delete rest.loginId; delete rest.loginRole; }
+                            try {
+                                const ref = id ? db.collection(col).doc(id) : db.collection(col).doc();
+                                await ref.set(revive(rest)); ok++;
+                            } catch (err) { failed++; console.warn("restore failed:", col, id, err.message); }
                         }
                     }
-                    alert("Restore successful!"); location.reload();
+                    alert("Restore complete: " + ok + " records" + (failed ? ", " + failed + " fail hue (console dekho)" : "") + "."); location.reload();
                 }
             } catch (err) { alert("Invalid backup file!"); }
         };
         reader.readAsText(file);
     }
 
-    // ── Manager PIN ──
-    async function saveManagerPin() {
-        const p1 = document.getElementById("managerPinInput").value.trim();
-        const p2 = document.getElementById("managerPinConfirm").value.trim();
-        const st = document.getElementById("mgrPinStatus");
-        if (p1.length !== 4 || !/^\d{4}$/.test(p1)) { st.style.color="#dc2626"; st.innerText="PIN 4 digits ka hona chahiye."; return; }
-        if (p1 !== p2) { st.style.color="#dc2626"; st.innerText="PINs match nahi kar rahe."; return; }
-        const btn = document.getElementById("saveMgrPinBtn");
-        btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Saving...';
-        try {
-            await db.collection("settings").doc("admin").set({ managerPin: p1 }, { merge: true });
-            st.style.color="#16a34a"; st.innerText="✓ Manager PIN save ho gaya!";
-            document.getElementById("managerPinInput").value = "";
-            document.getElementById("managerPinConfirm").value = "";
-        } catch(e) { st.style.color="#dc2626"; st.innerText="Error: " + e.message; }
-        btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Save Manager PIN';
-    }
-    async function removeManagerPin() {
-        const st = document.getElementById("mgrPinStatus");
-        if (!confirm("Manager PIN hata dein?")) return;
-        try {
-            await db.collection("settings").doc("admin").update({ managerPin: firebase.firestore.FieldValue.delete() });
-            st.style.color="#16a34a"; st.innerText="✓ Manager PIN remove ho gaya.";
-        } catch(e) { st.style.color="#dc2626"; st.innerText="Error: " + e.message; }
-    }
-    // Hide manager PIN card from manager/staff themselves
-    if (localStorage.getItem("userRole") === "manager" || localStorage.getItem("userRole") === "staff") {
-        const c = document.getElementById("managerPinCard");
-        if (c) c.style.display = "none";
-    }
-
     function openLogout()    { document.getElementById("logoutModal").style.display = "flex"; }
     function closeLogout()   { document.getElementById("logoutModal").style.display = "none"; }
-    function confirmLogout() { localStorage.removeItem("loggedIn"); window.location.replace("index.html"); }
+    function confirmLogout() { sbLogout(); }
     function goPage(page)    { window.location.href = page; }
     window.onerror = (msg, src, line) => console.error("Error:", msg, "at", src, line);
 </script>

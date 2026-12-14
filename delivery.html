@@ -1,17 +1,27 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>
+/* Surjya Bakery shared helpers (fix v3) */
+function esc(v){return String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
+function jsArg(v){return JSON.stringify(String(v==null?"":v)).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"\\u003c");}
+(function(){try{var r=localStorage.getItem("userRole");var p=location.pathname.split("/").pop();
+if(r==="staff"&&(p==="settings.html"||p==="employees.html"))location.replace("dashboard.html");}catch(e){}})();
+</script>
+<script src="auth.js"></script>
+
     <link rel="manifest" href="manifest.json">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0">
     <title>Delivery - Surjya Bakery</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Sacramento&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
     <style>
         :root {
             --bg: #f8f5f0; --sidebar-bg: #ffffff; --card-bg: #ffffff;
@@ -25,7 +35,7 @@
         * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
         html { overflow-x: hidden; overscroll-behavior-y: contain; }
         img, svg, table, video, canvas { max-width: 100%; }
-        body { background: var(--bg); color: var(--text); min-height: 100vh; font-family: 'DM Sans', sans-serif; transition: background 0.3s, color 0.3s; overflow-x: hidden; }
+        body { background: var(--bg); color: var(--text); min-height: 100vh; font-family: var(--font-body,'Nunito',system-ui,sans-serif); transition: background 0.3s, color 0.3s; overflow-x: hidden; }
         body.dark { --bg: #0f1117; --sidebar-bg: #1a1d27; --card-bg: #1a1d27; --border: #2a2d3a; --text: #f0ece4; --sub: #6b6558; --accent-light: #1e1a10; }
         .app { display: flex; height: 100vh; overflow: hidden; }
 
@@ -41,13 +51,13 @@
         .menu li:hover { background: var(--border); color: var(--text); }
         .menu li.active { background: var(--accent); color: #fff; }
         .sidebar-footer { padding: 14px 8px 0; border-top: 1px solid var(--border); margin-top: 12px; }
-        .sidebar-footer button { width: 100%; padding: 11px; border-radius: 12px; border: none; background: var(--danger-bg); color: var(--danger); font-size: 13px; font-weight: 600; cursor: pointer; font-family: 'DM Sans', sans-serif; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .sidebar-footer button { width: 100%; padding: 11px; border-radius: 12px; border: none; background: var(--danger-bg); color: var(--danger); font-size: 13px; font-weight: 600; cursor: pointer; font-family: var(--font-body,'Nunito',system-ui,sans-serif); display: flex; align-items: center; justify-content: center; gap: 8px; }
 
         .content { flex: 1; padding: 28px 36px 100px; margin-left: var(--sidebar-w); overflow-y: auto; }
         .top-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
         .header-left { display: flex; align-items: center; gap: 14px; }
         #menuBtn { font-size: 20px; cursor: pointer; display: none; color: var(--text); }
-        .page-title { font-family: 'Playfair Display', serif; font-size: 22px; color: var(--text); }
+        .page-title { font-family: var(--font-head,'Sacramento',cursive); font-size: 22px; color: var(--text); }
         .page-sub { font-size: 12px; color: var(--sub); margin-top: 3px; font-weight: 500; }
         .header-actions { display: flex; gap: 8px; }
         .icon-btn { width: 38px; height: 38px; border-radius: 11px; border: 1px solid var(--border); background: var(--card-bg); cursor: pointer; font-size: 15px; display: flex; align-items: center; justify-content: center; color: var(--text); }
@@ -55,7 +65,7 @@
 
         /* Tabs */
         .tabs { display: flex; gap: 6px; background: var(--border); padding: 5px; border-radius: 14px; margin-bottom: 20px; }
-        .tab { flex: 1; padding: 10px; border-radius: 10px; border: none; background: transparent; color: var(--sub); font-size: 13px; font-weight: 700; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all 0.2s; }
+        .tab { flex: 1; padding: 10px; border-radius: 10px; border: none; background: transparent; color: var(--sub); font-size: 13px; font-weight: 700; cursor: pointer; font-family: var(--font-body,'Nunito',system-ui,sans-serif); transition: all 0.2s; }
         .tab.active { background: var(--card-bg); color: var(--text); box-shadow: 0 2px 8px rgba(0,0,0,0.07); }
 
         /* Cards */
@@ -66,7 +76,7 @@
             width: 100%; min-width: 0;
             padding: 12px 14px; border-radius: 11px; border: 1.5px solid var(--border);
             background: var(--bg); color: var(--text); font-size: 14px;
-            font-family: 'DM Sans', sans-serif; outline: none; width: 100%;
+            font-family: var(--font-body,'Nunito',system-ui,sans-serif); outline: none;
         }
         .form-group select:focus, .form-group input:focus { border-color: var(--accent); }
 
@@ -74,14 +84,14 @@
         .item-row { display: flex; align-items: center; gap: 10px; background: var(--bg); border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; }
         .item-row-name { flex: 1; font-size: 13px; font-weight: 600; color: var(--text); }
         .item-row-price { font-size: 11px; color: var(--sub); }
-        .qty-input { width: 70px; padding: 8px 10px; border-radius: 9px; border: 1.5px solid var(--border); background: var(--card-bg); color: var(--text); font-size: 14px; font-weight: 700; text-align: center; font-family: 'DM Sans', sans-serif; outline: none; }
+        .qty-input { width: 70px; padding: 8px 10px; border-radius: 9px; border: 1.5px solid var(--border); background: var(--card-bg); color: var(--text); font-size: 14px; font-weight: 700; text-align: center; font-family: var(--font-body,'Nunito',system-ui,sans-serif); outline: none; }
         .qty-input:focus { border-color: var(--accent); background: var(--accent-light); }
 
         /* Buttons */
-        .btn-primary { width: 100%; padding: 14px; border: none; border-radius: 13px; background: var(--accent); color: #fff; font-size: 14px; font-weight: 700; font-family: 'DM Sans', sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 6px; }
+        .btn-primary { width: 100%; padding: 14px; border: none; border-radius: 13px; background: var(--accent); color: #fff; font-size: 14px; font-weight: 700; font-family: var(--font-body,'Nunito',system-ui,sans-serif); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 6px; }
         .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
-        .btn-danger { width: 100%; padding: 14px; border: none; border-radius: 13px; background: var(--danger); color: #fff; font-size: 14px; font-weight: 700; font-family: 'DM Sans', sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 6px; }
-        .btn-outline { width: 100%; padding: 11px; border: 1.5px solid var(--border); border-radius: 12px; background: transparent; color: var(--sub); font-size: 13px; font-weight: 600; font-family: 'DM Sans', sans-serif; cursor: pointer; margin-top: 6px; }
+        .btn-danger { width: 100%; padding: 14px; border: none; border-radius: 13px; background: var(--danger); color: #fff; font-size: 14px; font-weight: 700; font-family: var(--font-body,'Nunito',system-ui,sans-serif); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 6px; }
+        .btn-outline { width: 100%; padding: 11px; border: 1.5px solid var(--border); border-radius: 12px; background: transparent; color: var(--sub); font-size: 13px; font-weight: 600; font-family: var(--font-body,'Nunito',system-ui,sans-serif); cursor: pointer; margin-top: 6px; }
 
         /* QR Code box */
         .qr-box { text-align: center; padding: 24px; background: var(--card-bg); border-radius: 18px; border: 1px solid var(--border); margin-bottom: 14px; }
@@ -130,7 +140,7 @@
         .confirm-card h3 { font-size: 16px; font-weight: 700; color: var(--text); margin-bottom: 8px; }
         .confirm-card p  { font-size: 13px; color: var(--sub); margin-bottom: 6px; }
         .confirm-btns { display: flex; gap: 10px; margin-top: 18px; }
-        .conf-btn { flex: 1; padding: 12px; border-radius: 12px; border: none; font-weight: 700; cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: 13px; }
+        .conf-btn { flex: 1; padding: 12px; border-radius: 12px; border: none; font-weight: 700; cursor: pointer; font-family: var(--font-body,'Nunito',system-ui,sans-serif); font-size: 13px; }
         .conf-ok { background: var(--accent); color: #fff; }
         .conf-no { background: var(--border); color: var(--text); }
 
@@ -378,7 +388,7 @@ if (s.name) document.getElementById("sidebarName").innerText = s.name;
 // Date
 const now = new Date();
 document.getElementById("dateLabel").innerText = now.toLocaleDateString("en-GB", { weekday:"long", day:"numeric", month:"long" });
-document.getElementById("deliveryDate").value = now.toISOString().split("T")[0];
+document.getElementById("deliveryDate").value = new Date(now.getTime() - now.getTimezoneOffset()*60000).toISOString().split("T")[0];
 
 let items = [], employees = [], scannedDelivery = null, scanner = null, scannerRunning = false;
 
@@ -393,7 +403,7 @@ db.collection("employees").onSnapshot(snap => {
     employees = snap.docs.map(d => ({ id: d.id, ...d.data() }));
     const sel = document.getElementById("boySelect");
     sel.innerHTML = '<option value="">— Select karo —</option>' +
-        employees.map(e => `<option value="${e.id}">${e.name}</option>`).join("");
+        employees.map(e => `<option value="${e.id}">${esc(e.name)}</option>`).join("");
 });
 
 // Load delivery log
@@ -409,14 +419,14 @@ db.collection("deliveries").orderBy("createdAt","desc").limit(30).onSnapshot(sna
         const itemChips = (data.items || []).map(item => {
             const soldQty = item.sent - (item.returned || 0);
             return `<span class="dc-chip ${isDone ? 'sold' : ''}">
-                ${item.name}: ${isDone ? soldQty + ' bika' : item.sent + ' bheja'}
+                ${esc(item.name)}: ${isDone ? soldQty + ' bika' : item.sent + ' bheja'}
             </span>`;
         }).join("");
         return `<div class="delivery-card">
             <div class="dc-top">
                 <div>
-                    <div class="dc-name">🚴 ${data.boyName}</div>
-                    <div class="dc-date">${data.date} · ₹${(data.totalSold||data.totalValue||0).toLocaleString()}</div>
+                    <div class="dc-name">🚴 ${esc(data.boyName)}</div>
+                    <div class="dc-date">${esc(data.date)} · ₹${(data.totalSold||data.totalValue||0).toLocaleString()}</div>
                 </div>
                 <span class="status-pill ${isDone ? 'pill-done' : 'pill-out'}">
                     ${isDone ? '✅ Done' : '🚚 Out'}
@@ -434,7 +444,7 @@ function buildSendRows() {
     container.innerHTML = items.map(item => `
         <div class="item-row">
             <div>
-                <div class="item-row-name">${item.name}</div>
+                <div class="item-row-name">${esc(item.name)}</div>
                 <div class="item-row-price">₹${item.price}</div>
             </div>
             <input class="qty-input" type="number" min="0" value="0"
@@ -448,7 +458,7 @@ function buildReturnRows(sentItems) {
     container.innerHTML = sentItems.map(item => `
         <div class="item-row">
             <div>
-                <div class="item-row-name">${item.name}</div>
+                <div class="item-row-name">${esc(item.name)}</div>
                 <div class="item-row-price">Bheja: ${item.sent} · ₹${item.price}</div>
             </div>
             <input class="qty-input" type="number" min="0" max="${item.sent}" value="0"
@@ -484,6 +494,7 @@ async function createDelivery() {
             createdAt: firebase.firestore.FieldValue.serverTimestamp()
         });
 
+        sbDeductStock(sentItems);      // maal dukaan se bahar gaya -> stock kam
         // QR data = delivery doc ID
         const qrData = JSON.stringify({ deliveryId: docRef.id, boyName: boy.name, date });
         showQR(qrData, boy.name, date, sentItems);
@@ -515,7 +526,7 @@ function printQR() {
     const w = window.open("", "_blank");
     w.document.write(`<html><body style="text-align:center;padding:40px;font-family:sans-serif;">
         <h2>Surjya Bakery - Delivery QR</h2>
-        <p style="color:#888;">${document.getElementById("qrModalDesc").innerText}</p>
+        <p style="color:#888;">${esc(document.getElementById("qrModalDesc").innerText)}</p>
         <div style="margin:20px auto;display:inline-block;">${qrDiv}</div>
         <p style="font-size:12px;color:#aaa;margin-top:10px;">Wapas aate waqt yeh scan karein</p>
     </body></html>`);
@@ -587,6 +598,10 @@ function onReturnBarcodeScan(barcode) {
         return;
     }
     // Count it
+    if ((returnScanCounts[matchedItem.id] || 0) >= inDelivery.sent) {
+        showFlash("⚠️ Bheje gaye se zyada return nahi ho sakta!");
+        return;
+    }
     returnScanCounts[matchedItem.id] = (returnScanCounts[matchedItem.id] || 0) + 1;
     // Vibrate
     if (navigator.vibrate) navigator.vibrate(50);
@@ -601,7 +616,7 @@ function updateReturnScanUI() {
         const max   = item.sent;
         return `<div class="scan-count-row">
             <div>
-                <div class="sc-name">${item.name}</div>
+                <div class="sc-name">${esc(item.name)}</div>
                 <div style="font-size:11px;color:var(--sub);">Bheja: ${max} · Scan hua: ${count}</div>
             </div>
             <div style="display:flex;align-items:center;gap:8px;">
@@ -619,7 +634,8 @@ function updateReturnScanUI() {
 }
 
 function manualReturnAdj(itemId, delta) {
-    returnScanCounts[itemId] = Math.max(0, (returnScanCounts[itemId] || 0) + delta);
+    const sentQty = scannedDelivery ? ((scannedDelivery.items.find(i => i.id === itemId) || {}).sent || 0) : 0;
+    returnScanCounts[itemId] = Math.min(sentQty, Math.max(0, (returnScanCounts[itemId] || 0) + delta));
     updateReturnScanUI();
 }
 
@@ -654,20 +670,22 @@ async function onScanSuccess(decodedText) {
 
 function onScanError(err) { /* silent */ }
 
+let returning = false;
 async function confirmReturn() {
-    if (!scannedDelivery) return;
-
+    if (!scannedDelivery || returning) return;
+    returning = true;
     const returnedItems = scannedDelivery.items.map(item => {
-        // Prefer scan count, fallback to manual input
-        const retQty = returnScanCounts[item.id] !== undefined
+        // Prefer scan count, fallback to manual input; kabhi bheje gaye se zyada ya 0 se kam nahi
+        const raw = returnScanCounts[item.id] !== undefined
             ? returnScanCounts[item.id]
             : parseInt(document.getElementById("ret_" + item.id)?.value) || 0;
+        const retQty = Math.min(item.sent, Math.max(0, raw));
         return { ...item, returned: retQty, sold: item.sent - retQty };
     });
-
     const totalSold = returnedItems.reduce((s, i) => s + i.price * i.sold, 0);
-
     try {
+        const fresh = await db.collection("deliveries").doc(scannedDelivery.id).get();
+        if (fresh.exists && fresh.data().status === "returned") { alert("Yeh delivery pehle hi return ho chuki hai!"); returning = false; return; }
         await db.collection("deliveries").doc(scannedDelivery.id).update({
             items: returnedItems, totalSold,
             status: "returned",
@@ -682,10 +700,12 @@ async function confirmReturn() {
             timestamp: firebase.firestore.FieldValue.serverTimestamp()
         });
 
+        sbRestoreStock(returnedItems.map(i => ({ name: i.name, qty: i.returned })));   // bacha hua maal wapas stock me
         // Show summary
         showReturnSummary(returnedItems, totalSold);
         showFlash(`₹${totalSold.toLocaleString()} record hua!`);
     } catch(e) { alert("Error: " + e.message); }
+    returning = false;
 }
 
 function showReturnSummary(returnedItems, totalSold) {
@@ -694,7 +714,7 @@ function showReturnSummary(returnedItems, totalSold) {
     document.getElementById("totalSoldAmt").innerText = "₹" + totalSold.toLocaleString();
     document.getElementById("summaryRows").innerHTML = returnedItems.map(item => `
         <div class="summary-row">
-            <span class="sr-label">${item.name}</span>
+            <span class="sr-label">${esc(item.name)}</span>
             <span class="sr-sent">↑ ${item.sent} bheja</span>
             <span class="sr-return">↓ ${item.returned} wapas</span>
             <span class="sr-sold">✅ ${item.sold} bika</span>
@@ -730,7 +750,7 @@ function showFlash(msg) {
 
 function openLogout()    { document.getElementById("logoutModal").classList.add("active"); }
 function closeLogout()   { document.getElementById("logoutModal").classList.remove("active"); }
-function confirmLogout() { localStorage.removeItem("loggedIn"); window.location.replace("index.html"); }
+function confirmLogout() { sbLogout(); }
 function goPage(p)       { window.location.href = p; }
 </script>
 <script src="animations.js" defer></script>

@@ -1,9 +1,81 @@
 /* ═══════════════════════════════════════════
-   SURJYA BAKERY — Bakery Animation System 🍞
+   SURJYA BAKERY — Chai & Biscuit Animation System ☕🍪
    Include in every page:
    <link rel="stylesheet" href="animations.css">
    <script src="animations.js" defer></script>
 ═══════════════════════════════════════════ */
+
+/* ── Fonts ──
+   Headers : Sacramento (iPhone "hello" jaisa flowing script)
+   App text: Nunito                                 */
+:root {
+  --font-head: 'Sacramento', 'Snell Roundhand', 'Segoe Script', cursive;
+  --font-body: 'Nunito', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --wave-1: #c8860a;   /* caramel  */
+  --wave-2: #e8590c;   /* chai     */
+  --wave-3: #d6336c;   /* berry    */
+  --wave-4: #8a5a2b;   /* biscuit  */
+}
+body.dark {
+  --wave-1: #f5b82e; --wave-2: #ff8a4c; --wave-3: #ff6f9f; --wave-4: #ffd27a;
+}
+body { font-family: var(--font-body); }
+input, select, textarea, button { font-family: inherit; }
+
+/* ══════════════════════════════════
+   🌈 HEADER COLOUR WAVE
+══════════════════════════════════ */
+@keyframes colourWave {
+  from { background-position: 0 0; }
+  to   { background-position: 200% 0; }
+}
+.page-title, .welcome-msg, .brand-name, .modal-title,
+.login-card h3, .order-success h3, .back-header h2,
+.item-info h1, .shop-name, .reset-title, .wave-text {
+  font-family: var(--font-head);
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  line-height: 1.25;
+  padding: 0.05em 0.12em 0.16em;
+  background-image: linear-gradient(90deg,
+    var(--wave-1), var(--wave-2), var(--wave-3), var(--wave-4), var(--wave-1));
+  background-size: 200% 100%;
+  background-repeat: repeat-x;
+  -webkit-background-clip: text;
+          background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: colourWave 5s linear infinite;
+}
+.page-title   { font-size: 30px; }
+.welcome-msg  { font-size: 32px; }
+.brand-name   { font-size: 26px; }
+.modal-title  { font-size: 28px; }
+.login-card h3, .reset-title, .back-header h2 { font-size: 28px; }
+.order-success h3 { font-size: 30px; }
+.item-info h1 { font-size: 36px; }
+.shop-name    { font-size: 32px; }
+.success-title {
+  font-family: var(--font-head); font-weight: 700; font-size: 28px; letter-spacing: 0.5px;
+}
+/* Receipt / invoice header: sirf script font, wave nahi (print me gradient gayab ho jata hai) */
+.inv-header-block h2, .inv-header h2 {
+  font-family: var(--font-head); font-weight: 700; font-size: 28px; letter-spacing: 0.5px;
+}
+@media print {
+  .page-title, .welcome-msg, .brand-name, .modal-title, .login-card h3,
+  .order-success h3, .back-header h2, .item-info h1, .shop-name, .reset-title, .wave-text {
+    background: none !important; animation: none !important;
+    -webkit-text-fill-color: #000 !important; color: #000 !important;
+  }
+}
+
+/* Date / month / time inputs: kuch pages me unstyled (default white + black border) dikhte the */
+:where(input[type="date"], input[type="month"], input[type="time"], input[type="datetime-local"]) {
+  font-family: inherit; color: var(--text); background: var(--bg);
+  border: 1.5px solid var(--border); border-radius: 12px;
+  padding: 11px 12px; min-height: 44px; outline: none; max-width: 100%;
+}
+:where(input[type="date"], input[type="month"], input[type="time"]):focus { border-color: var(--accent); }
 
 /* ── Page Enter ── */
 @keyframes pageEnter {
@@ -28,7 +100,8 @@ body.page-exit {
 }
 
 /* ══════════════════════════════════
-   🍞 BAKERY LOADER — Bread rising
+   ☕ CHAI + 🍪 BISCUIT LOADER
+   Biscuit chai me dip hota hai, bhaap uthti hai
 ══════════════════════════════════ */
 .bakery-loader {
   position: fixed;
@@ -41,91 +114,104 @@ body.page-exit {
   z-index: 9999;
   transition: opacity 0.4s ease;
 }
-.bakery-loader.hide {
-  opacity: 0;
-  pointer-events: none;
+.bakery-loader.hide { opacity: 0; pointer-events: none; }
+
+.chai-scene { width: 132px; height: 148px; margin-bottom: 6px; overflow: visible; }
+
+/* tea surface waves */
+@keyframes teaWaveA { from { transform: translateX(0); }     to { transform: translateX(-60px); } }
+@keyframes teaWaveB { from { transform: translateX(-60px); } to { transform: translateX(0); } }
+.cb-wave-a { animation: teaWaveA 1.6s linear infinite; }
+.cb-wave-b { animation: teaWaveB 2.2s linear infinite; }
+
+/* biscuit: upar se chai me dip, phir bahar */
+@keyframes biscuitDip {
+  0%   { transform: translateY(-26px) rotate(-8deg); }
+  38%  { transform: translateY(22px)  rotate(1deg); }
+  54%  { transform: translateY(22px)  rotate(-1deg); }
+  92%  { transform: translateY(-26px) rotate(-8deg); }
+  100% { transform: translateY(-26px) rotate(-8deg); }
+}
+.cb-biscuit {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: biscuitDip 2.4s cubic-bezier(0.45, 0, 0.35, 1) infinite;
 }
 
-.bread-loader {
-  position: relative;
-  width: 80px;
-  height: 60px;
-  margin-bottom: 16px;
+/* crumbs */
+@keyframes crumbFall {
+  0%, 52% { transform: translateY(0) scale(0.4); opacity: 0; }
+  58%     { opacity: 1; transform: translateY(2px) scale(1); }
+  80%     { opacity: 1; }
+  100%    { transform: translateY(30px) scale(0.8); opacity: 0; }
 }
+.cb-crumb { animation: crumbFall 2.4s ease-in infinite; }
+.cb-crumb.c2 { animation-delay: 0.12s; }
+.cb-crumb.c3 { animation-delay: 0.24s; }
 
-/* Bread body */
-@keyframes breadRise {
-  0%   { transform: scaleY(0.6) scaleX(0.95); }
-  40%  { transform: scaleY(1.08) scaleX(1.02); }
-  70%  { transform: scaleY(0.97) scaleX(1.01); }
-  100% { transform: scaleY(1) scaleX(1); }
+/* ripple where biscuit touches tea */
+@keyframes teaRipple {
+  0%, 30% { transform: scale(0.3); opacity: 0; }
+  40%     { opacity: 0.9; }
+  75%     { transform: scale(1.6); opacity: 0; }
+  100%    { transform: scale(1.6); opacity: 0; }
 }
-.bread-body {
-  width: 80px;
-  height: 48px;
-  background: linear-gradient(160deg, #e8a84c 0%, #c8740a 60%, #a85e08 100%);
-  border-radius: 40px 40px 18px 18px;
-  position: absolute;
-  bottom: 0;
-  animation: breadRise 1.4s cubic-bezier(0.34, 1.56, 0.64, 1) infinite alternate;
-  box-shadow: 0 4px 16px rgba(200,116,10,0.25);
+.cb-ripple {
+  transform-box: fill-box; transform-origin: center;
+  animation: teaRipple 2.4s ease-out infinite;
 }
+.cb-ripple.r2 { animation-delay: 0.18s; }
 
-/* Bread shine */
-.bread-shine {
-  position: absolute;
-  top: 8px;
-  left: 14px;
-  width: 28px;
-  height: 10px;
-  background: rgba(255,255,255,0.22);
-  border-radius: 50%;
-  transform: rotate(-20deg);
+/* steam */
+@keyframes steamCurl {
+  0%   { transform: translateY(6px) scaleY(0.7);  opacity: 0; }
+  30%  { opacity: 0.75; }
+  100% { transform: translateY(-16px) scaleY(1.15); opacity: 0; }
 }
-
-/* Steam lines */
-@keyframes steamRise {
-  0%   { transform: translateY(0) scaleX(1); opacity: 0.7; }
-  50%  { transform: translateY(-22px) scaleX(1.3); opacity: 0.4; }
-  100% { transform: translateY(-40px) scaleX(0.8); opacity: 0; }
+.cb-steam {
+  transform-box: fill-box; transform-origin: 50% 100%;
+  animation: steamCurl 2s ease-in-out infinite;
 }
-.steam {
-  position: absolute;
-  width: 4px;
-  border-radius: 4px;
-  background: #c8860a;
-  opacity: 0;
-  animation: steamRise 1.6s ease-in-out infinite;
-}
-.steam-1 { height: 16px; left: 20px; top: -14px; animation-delay: 0s; }
-.steam-2 { height: 22px; left: 36px; top: -18px; animation-delay: 0.35s; }
-.steam-3 { height: 14px; left: 52px; top: -12px; animation-delay: 0.65s; }
+.cb-steam.s2 { animation-delay: 0.6s; }
+.cb-steam.s3 { animation-delay: 1.2s; }
 
 /* Loader text */
 @keyframes dotBounce {
   0%, 80%, 100% { transform: translateY(0); opacity: 0.4; }
-  40%            { transform: translateY(-6px); opacity: 1; }
+  40%           { transform: translateY(-6px); opacity: 1; }
 }
 .loader-text {
-  font-family: 'DM Sans', sans-serif;
-  font-size: 13px;
-  font-weight: 700;
-  color: #c8860a;
   display: flex;
   align-items: center;
-  gap: 3px;
+  gap: 5px;
+}
+.loader-script {
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 30px;
+  line-height: 1.25;
+  padding: 0.05em 0.12em 0.16em;
+  background-image: linear-gradient(90deg,
+    var(--wave-1), var(--wave-2), var(--wave-3), var(--wave-4), var(--wave-1));
+  background-size: 200% 100%;
+  background-repeat: repeat-x;
+  -webkit-background-clip: text;
+          background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: colourWave 3s linear infinite;
 }
 .loader-dot {
   width: 5px; height: 5px;
-  background: #c8860a;
+  background: var(--wave-2);
   border-radius: 50%;
+  margin-top: 10px;
   animation: dotBounce 1.2s ease infinite;
 }
-.loader-dot:nth-child(2) { animation-delay: 0.15s; }
-.loader-dot:nth-child(3) { animation-delay: 0.30s; }
+.loader-dot:nth-child(3) { animation-delay: 0.15s; }
+.loader-dot:nth-child(4) { animation-delay: 0.30s; }
 
 /* ══════════════════════════════════
-   🍞 FLOUR PARTICLES on page load
+   ☕🍪 CHAI & BISCUIT PARTICLES on page load
 ══════════════════════════════════ */
 .flour-particle {
   position: fixed;
@@ -176,7 +262,7 @@ body.page-exit {
   100% { transform: scale(1) translateY(0); }
 }
 .item-tile {
-  animation: ovenBake 0.45s cubic-bezier(0.34, 1.4, 0.64, 1) both;
+  animation: ovenBake 0.45s cubic-bezier(0.34, 1.4, 0.64, 1) backwards;
 }
 .item-tile:nth-child(1)  { animation-delay: 0.04s; }
 .item-tile:nth-child(2)  { animation-delay: 0.08s; }
@@ -186,21 +272,16 @@ body.page-exit {
 .item-tile:nth-child(6)  { animation-delay: 0.24s; }
 .item-tile:nth-child(n+7){ animation-delay: 0.28s; }
 
-/* Item tile hover — bread bounce */
-@keyframes breadBounce {
-  0%   { transform: translateY(0) scale(1); }
-  40%  { transform: translateY(-6px) scale(1.03); }
-  70%  { transform: translateY(-2px) scale(1.01); }
-  100% { transform: translateY(-4px) scale(1.02); }
-}
+/* Item tile hover — lift (transition use kiya: pehle animation badalne se mouse hatate hi ovenBake dobara chal jata tha) */
+.item-tile { transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.2s ease; }
 .item-tile:hover {
-  animation: breadBounce 0.35s ease forwards;
+  transform: translateY(-4px) scale(1.02);
   border-color: var(--accent) !important;
   box-shadow: 0 8px 24px rgba(200,134,10,0.18) !important;
 }
 
 /* ══════════════════════════════════
-   🍞 FAB — Bread pop
+   🍪 FAB — Biscuit pop
 ══════════════════════════════════ */
 @keyframes breadPop {
   0%   { transform: scale(0) rotate(-15deg); opacity: 0; }
@@ -209,7 +290,7 @@ body.page-exit {
   100% { transform: scale(1) rotate(0deg); }
 }
 .fab, .fab-cart {
-  animation: breadPop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 0.3s both !important;
+  animation: breadPop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 0.3s backwards !important;
 }
 
 /* ══════════════════════════════════
@@ -247,13 +328,7 @@ body.page-exit {
 /* ══════════════════════════════════
    📋 SIDEBAR
 ══════════════════════════════════ */
-@keyframes sidebarIn {
-  from { transform: translateX(-100%); opacity: 0.5; }
-  to   { transform: translateX(0);     opacity: 1; }
-}
-.sidebar.active {
-  animation: sidebarIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
+/* (sidebar slide ke liye har page ka apna left-transition hai; extra transform animation hata di gayi) */
 
 /* Sidebar menu items stagger */
 @keyframes menuItemIn {

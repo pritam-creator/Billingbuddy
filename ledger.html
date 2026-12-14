@@ -1,15 +1,25 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>
+/* Surjya Bakery shared helpers (fix v3) */
+function esc(v){return String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
+function jsArg(v){return JSON.stringify(String(v==null?"":v)).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"\\u003c");}
+(function(){try{var r=localStorage.getItem("userRole");var p=location.pathname.split("/").pop();
+if(r==="staff"&&(p==="settings.html"||p==="employees.html"))location.replace("dashboard.html");}catch(e){}})();
+</script>
+<script src="auth.js"></script>
+
     <link rel="manifest" href="manifest.json">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no">
     <title>Ledger - Surjya Bakery</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Sacramento&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.23/jspdf.plugin.autotable.min.js"></script>
     <style>
@@ -25,7 +35,7 @@
         * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
         html { overflow-x: hidden; overscroll-behavior-y: contain; }
         img, svg, table, video, canvas { max-width: 100%; }
-        body { background: var(--bg); color: var(--text); min-height: 100vh; font-family: 'DM Sans', sans-serif; transition: background 0.3s, color 0.3s; overflow-x: hidden; }
+        body { background: var(--bg); color: var(--text); min-height: 100vh; font-family: var(--font-body,'Nunito',system-ui,sans-serif); transition: background 0.3s, color 0.3s; overflow-x: hidden; }
         body.dark { --bg: #0f1117; --sidebar-bg: #1a1d27; --card-bg: #1a1d27; --border: #2a2d3a; --text: #f0ece4; --sub: #6b6558; --accent-light: #1e1a10; }
 
         .app { display: flex; height: 100vh; overflow: hidden; }
@@ -43,7 +53,7 @@
         .menu li.active { background: var(--text); color: #fff; }
         body.dark .menu li.active { background: var(--accent); color: #fff; }
         .sidebar-footer { padding: 14px 8px 0; border-top: 1px solid var(--border); margin-top: 12px; }
-        .sidebar-footer button { width: 100%; padding: 11px; border-radius: 12px; border: none; background: var(--danger-bg); color: var(--danger); font-size: 13px; font-weight: 600; cursor: pointer; font-family: 'DM Sans', sans-serif; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .sidebar-footer button { width: 100%; padding: 11px; border-radius: 12px; border: none; background: var(--danger-bg); color: var(--danger); font-size: 13px; font-weight: 600; cursor: pointer; font-family: var(--font-body,'Nunito',system-ui,sans-serif); display: flex; align-items: center; justify-content: center; gap: 8px; }
 
         /* ── Content ── */
         .content { flex: 1; padding: 28px 36px 100px; margin-left: var(--sidebar-w); overflow-y: auto; }
@@ -52,7 +62,7 @@
         .top-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
         .header-left { display: flex; align-items: center; gap: 14px; }
         #menuBtn { font-size: 20px; cursor: pointer; display: none; color: var(--text); }
-        .page-title { font-family: 'Playfair Display', serif; font-size: 22px; color: var(--text); }
+        .page-title { font-family: var(--font-head,'Sacramento',cursive); font-size: 22px; color: var(--text); }
         .page-sub { font-size: 12px; color: var(--sub); margin-top: 3px; font-weight: 500; }
         .icon-btn { width: 38px; height: 38px; border-radius: 11px; border: 1px solid var(--border); background: var(--card-bg); cursor: pointer; font-size: 15px; display: flex; align-items: center; justify-content: center; color: var(--text); transition: all 0.2s; }
         .icon-btn:hover { border-color: var(--accent); }
@@ -69,7 +79,7 @@
         /* ── Search ── */
         .search-wrap { position: relative; margin-bottom: 16px; }
         .search-wrap i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--sub); font-size: 14px; }
-        .search-wrap input { width: 100%; padding: 12px 14px 12px 40px; border-radius: 13px; border: 1.5px solid var(--border); background: var(--card-bg); color: var(--text); font-size: 14px; font-family: 'DM Sans', sans-serif; outline: none; transition: all 0.2s; }
+        .search-wrap input { width: 100%; padding: 12px 14px 12px 40px; border-radius: 13px; border: 1.5px solid var(--border); background: var(--card-bg); color: var(--text); font-size: 14px; font-family: var(--font-body,'Nunito',system-ui,sans-serif); outline: none; transition: all 0.2s; }
         .search-wrap input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(200,134,10,0.1); }
 
         /* ── Customer cards ── */
@@ -135,24 +145,24 @@
 
         .entry-panel { padding: 12px 18px 20px; border-top: 1px solid var(--border); flex-shrink: 0; }
         .quick-chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 12px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
-        .chip { padding: 7px 14px; border-radius: 100px; background: var(--bg); border: 1.5px solid var(--border); font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; transition: all 0.2s; color: var(--sub); font-family: 'DM Sans', sans-serif; }
+        .chip { padding: 7px 14px; border-radius: 100px; background: var(--bg); border: 1.5px solid var(--border); font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; transition: all 0.2s; color: var(--sub); font-family: var(--font-body,'Nunito',system-ui,sans-serif); }
         .chip:hover { border-color: var(--accent); color: var(--accent); }
         .entry-row { display: grid; grid-template-columns: 120px 1fr; gap: 10px; margin-bottom: 10px; }
-        .entry-input { padding: 11px 14px; border-radius: 11px; border: 1.5px solid var(--border); background: var(--bg); color: var(--text); font-size: 14px; font-family: 'DM Sans', sans-serif; outline: none; transition: all 0.2s; width: 100%; }
+        .entry-input { padding: 11px 14px; border-radius: 11px; border: 1.5px solid var(--border); background: var(--bg); color: var(--text); font-size: 14px; font-family: var(--font-body,'Nunito',system-ui,sans-serif); outline: none; transition: all 0.2s; width: 100%; }
         .entry-input:focus { border-color: var(--accent); background: var(--accent-light); }
         .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-        .btn-gave    { background: var(--danger-bg); color: var(--danger); border: none; border-radius: 12px; padding: 14px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: opacity 0.2s; }
-        .btn-got     { background: var(--success-bg); color: var(--success); border: none; border-radius: 12px; padding: 14px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: opacity 0.2s; }
+        .btn-gave    { background: var(--danger-bg); color: var(--danger); border: none; border-radius: 12px; padding: 14px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: var(--font-body,'Nunito',system-ui,sans-serif); transition: opacity 0.2s; }
+        .btn-got     { background: var(--success-bg); color: var(--success); border: none; border-radius: 12px; padding: 14px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: var(--font-body,'Nunito',system-ui,sans-serif); transition: opacity 0.2s; }
         .btn-gave:hover, .btn-got:hover { opacity: 0.8; }
 
         /* ── Add customer form ── */
         .form-group { margin-bottom: 12px; min-width: 0; }
         .form-group input, .form-group select { width: 100%; min-width: 0; }
         .form-group label { font-size: 11px; font-weight: 700; color: var(--sub); text-transform: uppercase; letter-spacing: 0.7px; display: block; margin-bottom: 5px; }
-        .btn-create { width: 100%; padding: 14px; border: none; border-radius: 13px; background: var(--text); color: #fff; font-size: 14px; font-weight: 700; font-family: 'DM Sans', sans-serif; cursor: pointer; margin-top: 6px; transition: opacity 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .btn-create { width: 100%; padding: 14px; border: none; border-radius: 13px; background: var(--text); color: #fff; font-size: 14px; font-weight: 700; font-family: var(--font-body,'Nunito',system-ui,sans-serif); cursor: pointer; margin-top: 6px; transition: opacity 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px; }
         .btn-create:hover { opacity: 0.85; }
         .btn-create:disabled { opacity: 0.5; cursor: not-allowed; }
-        .btn-cancel-m { width: 100%; padding: 11px; border: none; border-radius: 12px; background: transparent; color: var(--sub); font-size: 13px; font-weight: 600; font-family: 'DM Sans', sans-serif; cursor: pointer; margin-top: 4px; }
+        .btn-cancel-m { width: 100%; padding: 11px; border: none; border-radius: 12px; background: transparent; color: var(--sub); font-size: 13px; font-weight: 600; font-family: var(--font-body,'Nunito',system-ui,sans-serif); cursor: pointer; margin-top: 4px; }
 
         /* ── Confirm modal ── */
         .confirm-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.45); backdrop-filter: blur(5px); display: none; justify-content: center; align-items: center; z-index: 3000; }
@@ -161,7 +171,7 @@
         .confirm-card h3 { font-size: 16px; font-weight: 700; color: var(--text); margin-bottom: 8px; }
         .confirm-card p  { font-size: 13px; color: var(--sub); margin-bottom: 20px; }
         .confirm-btns { display: flex; gap: 10px; }
-        .conf-btn { flex: 1; padding: 12px; border-radius: 12px; border: none; font-weight: 700; cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: 13px; }
+        .conf-btn { flex: 1; padding: 12px; border-radius: 12px; border: none; font-weight: 700; cursor: pointer; font-family: var(--font-body,'Nunito',system-ui,sans-serif); font-size: 13px; }
         .conf-ok  { background: var(--danger); color: #fff; }
         .conf-no  { background: var(--border); color: var(--text); }
 
@@ -183,7 +193,7 @@
 ═══════════════════════════════════════════ */
 
 /* ── 1. Typography scale — standardize ── */
-.page-title, .welcome-msg { font-size: 21px !important; }
+.page-title, .welcome-msg { font-size: 30px !important; }
 .section-label { font-size: 11px !important; letter-spacing: 0.9px !important; }
 .card-info p, .stat-card p, .sum-stat p { font-size: 11px !important; letter-spacing: 0.5px !important; }
 .card-info h3, .stat-card h3 { font-size: 20px !important; }
@@ -259,10 +269,15 @@ select, .entry-input, .phone-input,
 /* ── 6. Input padding — consistent ── */
 input[type="text"], input[type="number"],
 input[type="tel"], input[type="password"],
-select, .entry-input, .search-wrap input {
+select, .entry-input {
     padding: 12px 14px !important;
     font-size: 14px !important;
 }
+/* icon wale search box: icon ke liye left padding bachao (pehle icon text ke upar aa jata tha) */
+.search-wrap input, .search-bar input { padding: 12px 14px 12px 40px !important; }
+/* chhote boxes (PIN / qty) me bada padding text kaat deta tha */
+input.pin-input { padding: 0 !important; font-size: 20px !important; }
+input.qty-input { padding: 0 4px !important; }
 
 /* ── 7. Card padding — consistent ── */
 .card { padding: 18px 20px !important; }
@@ -283,7 +298,8 @@ select, .entry-input, .search-wrap input {
 .stock-badge { padding: 3px 8px !important; font-size: 10.5px !important; }
 
 /* ── 10. Section label spacing ── */
-.section-label { margin-bottom: 12px !important; margin-top: 4px !important; }
+.section-label { margin-bottom: 12px !important; margin-top: 22px !important; }
+.section-label:first-child { margin-top: 4px !important; }
 
 /* ── 11. Modal sheet consistent padding ── */
 .modal-sheet { padding: 26px 22px 36px !important; }
@@ -476,7 +492,7 @@ select, .entry-input, .search-wrap input {
         </div>
         <p style="font-size:12px;color:var(--sub);margin-bottom:14px;">Khali chhodo = normal rate lagega. Sirf jinka rate alag hai uska bharo.</p>
         <div id="customRatesList"></div>
-        <button onclick="saveCustomRates()" style="width:100%;margin-top:16px;padding:14px;border:none;border-radius:13px;background:var(--accent);color:#fff;font-size:14px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;">
+        <button onclick="saveCustomRates()" style="width:100%;margin-top:16px;padding:14px;border:none;border-radius:13px;background:var(--accent);color:#fff;font-size:14px;font-weight:700;cursor:pointer;font-family: var(--font-body,'Nunito',system-ui,sans-serif);display:flex;align-items:center;justify-content:center;gap:8px;">
             <i class="fa-solid fa-floppy-disk"></i> Save Custom Rates
         </button>
         <div id="customRatesMsg" style="text-align:center;font-size:13px;font-weight:600;margin-top:10px;"></div>
@@ -598,7 +614,7 @@ select, .entry-input, .search-wrap input {
 
         const filtered = allCustomers.filter(c =>
             (c.name || "").toLowerCase().includes(q) || (c.phone || "").includes(q)
-        ).sort((a, b) => (a.name || "").localeCompare(b.name));
+        ).sort((a, b) => (a.name || "").localeCompare(b.name || ""));
 
         let totalGet = 0, totalPay = 0, dueCount = 0;
         allCustomers.forEach(c => {
@@ -626,8 +642,8 @@ select, .entry-input, .search-wrap input {
                 <div style="display:flex; align-items:center; gap:12px;">
                     <div class="cust-avatar">${letter}</div>
                     <div>
-                        <div class="cust-name">${c.name}</div>
-                        <div class="cust-phone">${c.phone || "No phone"}</div>
+                        <div class="cust-name">${esc(c.name)}</div>
+                        <div class="cust-phone">${esc(c.phone || "No phone")}</div>
                     </div>
                 </div>
                 <div style="text-align:right;">
@@ -667,7 +683,7 @@ select, .entry-input, .search-wrap input {
         // FIX: filter entries by customerId
         const entries = allEntries
             .filter(e => e.customerId === activeId)
-            .sort((a, b) => (b.timestamp?.seconds || 0) - (a.timestamp?.seconds || 0));
+            .sort((a, b) => (b.timestamp?.seconds || Date.now() / 1000) - (a.timestamp?.seconds || Date.now() / 1000));
 
         let bal = parseFloat(cust.openingDue || 0);
         entries.forEach(e => {
@@ -705,8 +721,8 @@ select, .entry-input, .search-wrap input {
             return `
             <div class="txn-row">
                 <div>
-                    <div class="txn-note">${e.note || (isDebit ? "Credit Entry" : "Payment Received")}</div>
-                    <div class="txn-date">${date}</div>
+                    <div class="txn-note">${esc(e.note || (isDebit ? "Credit Entry" : "Payment Received"))}</div>
+                    <div class="txn-date">${esc(date)}</div>
                 </div>
                 <div class="txn-right">
                     <span class="txn-amt ${isDebit ? 'bal-due' : 'bal-clear'}">${isDebit ? "+" : "−"}₹${parseFloat(e.amount||0).toLocaleString()}</span>
@@ -846,7 +862,7 @@ select, .entry-input, .search-wrap input {
         const cust = allCustomers.find(c => c.id === activeId);
         if (!cust?.phone) return alert("Phone number nahi hai.");
         const msg = `Namaste ${cust.name}! Surjya Bakery se reminder 🥐\nAapka pending balance: ₹${Math.abs(Math.round(currentBalance))}\nKripya time se settlement karein. Dhanyawad! 🙏`;
-        window.open(`https://wa.me/91${cust.phone}?text=${encodeURIComponent(msg)}`);
+        window.open(`https://wa.me/${sbWaPhone(cust.phone)}?text=${encodeURIComponent(msg)}`);
     }
 
     // ── Download PDF ──
@@ -896,13 +912,13 @@ select, .entry-input, .search-wrap input {
             list.innerHTML = allItemsForPricing.map(item => `
                 <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);">
                     <div>
-                        <div style="font-size:13px;font-weight:700;color:var(--text);">${item.name}</div>
+                        <div style="font-size:13px;font-weight:700;color:var(--text);">${esc(item.name)}</div>
                         <div style="font-size:11px;color:var(--sub);">Normal: ₹${parseFloat(item.price||0).toLocaleString()}</div>
                     </div>
                     <input type="number" class="custom-rate-edit-input" data-itemid="${item.id}"
                         value="${existing[item.id] !== undefined ? existing[item.id] : ""}"
                         placeholder="₹" inputmode="decimal" step="0.5"
-                        style="width:90px;padding:7px 10px;border:1.5px solid var(--border);border-radius:10px;background:var(--card-bg);color:var(--text);font-size:13px;font-family:'DM Sans',sans-serif;outline:none;text-align:right;">
+                        style="width:90px;padding:7px 10px;border:1.5px solid var(--border);border-radius:10px;background:var(--card-bg);color:var(--text);font-size:13px;font-family: var(--font-body,'Nunito',system-ui,sans-serif);outline:none;text-align:right;">
                 </div>`).join("");
         }
         document.getElementById("customRatesMsg").innerText = "";
@@ -950,12 +966,12 @@ select, .entry-input, .search-wrap input {
                 list.innerHTML = allItemsForPricing.map(item => `
                     <div style="display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);">
                         <div>
-                            <div style="font-size:13px;font-weight:700;color:var(--text);">${item.name}</div>
+                            <div style="font-size:13px;font-weight:700;color:var(--text);">${esc(item.name)}</div>
                             <div style="font-size:11px;color:var(--sub);">Normal: ₹${parseFloat(item.price||0).toLocaleString()}</div>
                         </div>
                         <input type="number" class="custom-price-input" data-itemid="${item.id}"
                             placeholder="Custom ₹" inputmode="decimal" step="0.5"
-                            style="width:90px;padding:7px 10px;border:1.5px solid var(--border);border-radius:10px;background:var(--card-bg);color:var(--text);font-size:13px;font-family:'DM Sans',sans-serif;outline:none;text-align:right;">
+                            style="width:90px;padding:7px 10px;border:1.5px solid var(--border);border-radius:10px;background:var(--card-bg);color:var(--text);font-size:13px;font-family: var(--font-body,'Nunito',system-ui,sans-serif);outline:none;text-align:right;">
                     </div>`).join("");
             }
         }
@@ -964,7 +980,7 @@ select, .entry-input, .search-wrap input {
     function closeAddModal() { document.getElementById("addModal").classList.remove("active"); }
     function openLogout()    { document.getElementById("logoutModal").classList.add("active"); }
     function closeLogout()   { document.getElementById("logoutModal").classList.remove("active"); }
-    function confirmLogout() { localStorage.removeItem("loggedIn"); window.location.replace("index.html"); }
+    function confirmLogout() { sbLogout(); }
     function goPage(p)       { window.location.href = p; }
     window.onerror = (m, s, l) => console.error(m, s, l);
 </script>
