@@ -1,4 +1,4 @@
-const CACHE_NAME = "surjya-bakery-v7";
+const CACHE_NAME = "surjya-bakery-v9";
 const STATIC_ASSETS = [
   "./index.html","./dashboard.html","./items.html","./item-details.html","./inventory.html",
   "./orders.html","./cart.html","./invoice.html","./customer_view.html","./client_rates.html",

@@ -106,3 +106,85 @@
   .p-livesale .stat-card { overflow-wrap: normal; }
   .p-livesale .stat-card p { font-size: 9.5px; letter-spacing: 0.2px; }
 }
+
+/* ═══ v12.1 — iPhone screenshots se mile issues ═══ */
+
+/* A. Date/month input iPhone Safari me card se bahar nikalta tha */
+input[type="date"], input[type="month"], input[type="time"] {
+  -webkit-appearance: none; appearance: none;
+  display: block; width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box;
+  text-align: left; min-height: 46px;
+}
+input[type="date"]::-webkit-date-and-time-value,
+input[type="month"]::-webkit-date-and-time-value { text-align: left; min-height: 1.2em; }
+input[type="date"]::-webkit-calendar-picker-indicator { margin-left: auto; }
+
+/* B. Invoice: product suggestion list agle card ke neeche chhup jati thi
+   (har .card ki animation se alag stacking-context banta hai). Search wala card upar laao,
+   list ki height bhi seemit karo taaki keyboard ke upar scroll ho sake. */
+.card:has(.search-wrap), .card:focus-within { position: relative; z-index: 30; }
+.suggestions { max-height: 230px; overflow-y: auto !important; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; z-index: 200 !important; }
+.suggest-item { padding: 11px 14px; gap: 10px; }
+.suggest-item span { flex-shrink: 0; }
+
+@media (max-width: 768px) {
+  /* C. Ledger customer-detail header: naam/phone, 4 action icons aur close ek doosre pe chadh rahe the */
+  html body .detail-sheet { height: 88dvh; max-height: 88dvh; }
+  html body .detail-header {
+    flex-wrap: wrap; overflow: visible; align-items: flex-start;
+    padding: 14px 56px 12px 16px; row-gap: 10px;
+  }
+  html body .detail-cust-info { flex: 1 1 100%; align-items: flex-start; }
+  html body .detail-cust-info > div:last-child { min-width: 0; flex: 1; }
+  html body .detail-cust-info [style*="display:flex"] { flex-wrap: wrap; gap: 4px 14px !important; }
+  html body .detail-phone, html body .detail-name { overflow-wrap: anywhere; }
+  html body .detail-actions { flex: 1 1 100%; gap: 10px; justify-content: flex-start; }
+  html body .act-close { top: 10px; right: 10px; }
+  html body .quick-chips { padding-right: 16px; }
+
+  /* D. "App Install Karo" banner home-indicator ke upar */
+  #pwaInstallBanner, .pwa-banner, [id*="install"][style*="fixed"] { bottom: calc(12px + env(safe-area-inset-bottom, 0px)) !important; }
+}
+
+/* ═══ v12.2 — full-app real-user test se mile issues ═══ */
+
+/* Dark mode: jin buttons ka background var(--text) (dark me halka) hai, unka text bhi halka ho jata tha */
+body.dark .btn-add-item, body.dark .btn-cart, body.dark .btn-create, body.dark .btn-next,
+body.dark .btn-primary, body.dark .btn-print, body.dark .btn-save, body.dark .btn-submit,
+body.dark .btn-verify, body.dark .checkout-btn, body.dark .fab, body.dark .fab-cart,
+body.dark .cat-chip.active, body.dark .cat-tab.active, body.dark .tab.active,
+body.dark .action-chip:not(.green), body.dark .btn-cart i, body.dark .fab i {
+  color: var(--bg) !important;
+}
+
+/* Number input ke chhote spinner placeholder ko kaat dete the */
+input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+
+/* Orders: status badge ("PENDING") lambe customer naam ke saath beech se tut jata tha */
+.status-pill, .badge, .stock-badge { white-space: nowrap; flex-shrink: 0; }
+.order-top > *:first-child { min-width: 0; flex: 1 1 auto; }
+.order-top > *:last-child { flex: 0 0 auto; margin-left: 8px; }
+
+/* Ledger: amount (₹12,500) tutna nahi chahiye; naam shrink ho */
+.customer-card > div:first-child { min-width: 0; flex: 1 1 auto; }
+.customer-card > div:last-child { flex: 0 0 auto; margin-left: 10px; text-align: right; }
+.cust-balance { white-space: nowrap; }
+.cust-name { overflow-wrap: anywhere; }
+
+/* Live Sale: customer dropdown card se bahar nikalta tha */
+.cust-card { min-width: 0; }
+.cust-card select, #custSelect { min-width: 0; max-width: 100%; width: 100%; flex: 1 1 0; text-overflow: ellipsis; }
+
+/* Delivery: qty boxes ek seedh me */
+.item-row > div:first-child { flex: 1 1 auto; min-width: 0; }
+.item-row .qty-input { flex: 0 0 76px; width: 76px; }
+
+/* Ledger New Account: Birthday / Anniversary ke date boxes ek line me */
+.modal-sheet [style*="display:flex"][style*="gap:10px"] { align-items: flex-end; }
+.modal-sheet .form-group label { min-height: 2.6em; display: flex; align-items: flex-end; }
+
+/* Invoice dark mode: payment boxes ke halke pastel background dark me chamak rahe the */
+body.dark .pay-old input { background: #2a2410; border-color: #5c4a14; }
+body.dark .pay-disc input { background: #2a1519; border-color: #5c2a33; }
+body.dark .pay-paid input { background: #11261a; border-color: #1f5a37; }

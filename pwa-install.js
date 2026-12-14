@@ -37,7 +37,7 @@
     const banner = document.createElement("div");
     banner.id = "pwaInstallBanner";
     banner.style.cssText = `
-      position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 1500;
+      position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 1500;
       background: #1a1208; color: #f8f5f0; border-radius: 16px;
       padding: 14px 16px; display: flex; align-items: center; gap: 12px;
       box-shadow: 0 10px 34px rgba(0,0,0,0.28);

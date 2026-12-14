@@ -387,7 +387,7 @@ input.qty-input { padding: 0 4px !important; }
         <div class="card">
             <div class="form-group search-wrap">
                 <label>Search Product</label>
-                <input type="text" id="iName" placeholder="Type to search items..." autocomplete="off" oninput="searchItems()">
+                <input type="text" id="iName" placeholder="Type to search items..." autocomplete="off" oninput="searchItems()" onfocus="setTimeout(function(){var e=document.getElementById('iName');if(e&&e.scrollIntoView)e.scrollIntoView({block:'start',behavior:'smooth'});},350)">
                 <div class="suggestions" id="suggestions"></div>
             </div>
             <div class="add-row">
@@ -621,6 +621,14 @@ input.qty-input { padding: 0 4px !important; }
         const name  = document.getElementById("custName").value;
         const phone = document.getElementById("custPhone").value;
         const seq = ++_oldDueSeq;
+        // Sirf phone daala hai to ledger se naam bhar do (taaki bill Walk-in na ban jaye)
+        try {
+            const nmEl = document.getElementById("custName");
+            if (!nmEl.value.trim() && phone.replace(/\D/g, "").length >= 10) {
+                const hit = await sbFindCustomer("", phone, false);
+                if (hit && hit.name && !nmEl.value.trim() && !sbIsWalkIn(hit.name)) nmEl.value = hit.name;
+            }
+        } catch (e) {}
         let bal = 0;
         try { bal = await sbCustomerBalance(name, phone); }
         catch (e) { return; }                                        // offline: haath se bhar lo

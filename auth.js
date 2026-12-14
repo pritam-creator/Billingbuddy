@@ -185,7 +185,15 @@ window.sbLedgerPost = async function (cust, amount, note) {
 };
 
 window.sbPostOrderToLedger = async function (orderId, o) {
-  if (!o || o.ledgerPosted || window.sbIsWalkIn(o.customer)) return;
+  if (!o || o.ledgerPosted) return;
+  // Naam khaali/Walk-in ho par phone kisi ledger customer se match kare to wahi customer maano
+  // (warna invoice me purana baaki dikh jata tha par naya udhaar ledger me chadhta hi nahi tha)
+  var walk = window.sbIsWalkIn(o.customer);
+  if (walk) {
+    var hit = String(o.phone || "").replace(/\D/g, "").length >= 10 ? await window.sbFindCustomer("", o.phone, false) : null;
+    if (!hit) return;
+    o = Object.assign({}, o, { customer: hit.name });
+  }
   var total = parseFloat(o.total) || 0, paid = Math.min(parseFloat(o.paid) || 0, total);
   var net = Math.round((window.sbSaleValue(o) - paid) * 100) / 100;
   if (Math.abs(net) < 0.01) return;                        // poora paid -> ledger me kuch nahi
