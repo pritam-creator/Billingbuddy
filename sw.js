@@ -1,10 +1,10 @@
-const CACHE_NAME = "surjya-bakery-v9";
+const CACHE_NAME = "surjya-bakery-v11";
 const STATIC_ASSETS = [
   "./index.html","./dashboard.html","./items.html","./item-details.html","./inventory.html",
   "./orders.html","./cart.html","./invoice.html","./customer_view.html","./client_rates.html",
   "./delivery.html","./livesale.html","./subscriptions.html","./suppliers.html","./ledger.html",
   "./records.html","./history.html","./employees.html","./settings.html","./reset-pin.html","./setup.html","./auth.js",
-  "./manifest.json","./animations.css","./mobile-fix.css","./animations.js","./print-templates.js","./pwa-install.js",
+  "./manifest.json","./animations.css","./mobile-fix.css","./animations.js","./print-templates.js","./pdf-templates.js","./pwa-install.js",
   "./icons/icon-192.png","./icons/icon-512.png"
 ];
 // CDN libraries (Firebase SDK, FontAwesome, jsPDF...) — cached so the app opens offline
