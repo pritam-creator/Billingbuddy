@@ -266,7 +266,7 @@ input.qty-input { padding: 0 4px !important; }
 <div class="header">
     <div class="header-inner">
         <div class="header-brand">
-            <img src="https://raw.githubusercontent.com/pritam-creator/billingbuddy-assets/refs/heads/main/Untitled.png" class="brand-logo" alt="Logo">
+            <img src="icons/logo.png" class="brand-logo" alt="Logo">
             <div>
                 <div class="brand-name" id="storeName">Surjya Bakery</div>
                 <div class="brand-sub">Customer Portal</div>
@@ -378,7 +378,7 @@ input.qty-input { padding: 0 4px !important; }
     };
     firebase.initializeApp(firebaseConfig);
     const db = firebase.firestore();
-    db.enablePersistence({ synchronizeTabs: true }).catch(err => {
+    (window.sbEnablePersistence ? sbEnablePersistence(db) : db.enablePersistence({ synchronizeTabs: true })).catch(err => {
         console.warn("Offline mode not available:", err.code); // multiple tabs / unsupported browser
     });
 
@@ -622,64 +622,34 @@ input.qty-input { padding: 0 4px !important; }
     }
 
     // ── Ledger Verify ──
-    async function verifyCustomer() {
-        const phone  = document.getElementById("phoneInput").value.trim();
-        const errEl  = document.getElementById("loginError");
-        const btn    = document.getElementById("verifyBtn");
-
-        // FIX: basic validation
-        if (!phone || phone.length < 6) {
-            errEl.innerText = "Kripya valid mobile number enter karein."; return;
-        }
-
-        // Security: ledger ab public nahi hai (sirf phone number se koi bhi dusre ka balance dekh sakta tha)
-        errEl.innerText = "Online balance check abhi band hai. Apna balance dukaan par puchhein.";
-        return;
-
-        btn.disabled = true;
-        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Searching...';
-        errEl.innerText = "";
-
+    // Balance sirf private link se: customer_view.html?a=<token> (staff ledger se WhatsApp par bhejta hai)
+    async function loadPortal(token) {
+        const errEl = document.getElementById("loginError");
         try {
-            // FIX: use "customers" collection (not "clients")
-            const snap = await db.collection("customers").where("phone", "==", phone).get();
-
-            if (snap.empty) {
-                errEl.innerText = "Yeh number hamare records mein nahi mila.";
-                btn.disabled = false;
-                btn.innerHTML = '<i class="fa-solid fa-magnifying-glass"></i> Check Balance';
-                return;
-            }
-
-            const customer = snap.docs[0].data();
-            const custId   = snap.docs[0].id;
-
-            // FIX: removed orderBy("timestamp") — no composite index needed
-            // Sort client-side instead
-            const ledgerSnap = await db.collection("ledger")
-                .where("customerId", "==", custId)
-                .limit(20)
-                .get();
-
-            // Calculate actual balance from transactions
-            let balance = parseFloat(customer.openingDue || 0);
-            const txns  = ledgerSnap.docs
-                .map(d => d.data())
-                .sort((a, b) => (b.timestamp?.seconds || 0) - (a.timestamp?.seconds || 0));
-            txns.forEach(t => {
-                if (t.type === "debit")  balance += parseFloat(t.amount || 0);
-                if (t.type === "credit") balance -= parseFloat(t.amount || 0);
-            });
-
-            showLedgerResult(customer, balance, txns);
-
-        } catch(e) {
-            console.error("Ledger error:", e);
+            const doc = await db.collection("portal").doc(token).get();
+            if (!doc.exists) { errEl.innerText = "Yeh link sahi nahi hai ya purana ho gaya. Dukaan se naya link mangwayein."; return; }
+            const d = doc.data();
+            const txns = (d.txns || []).map(t => ({ type: t.type, amount: t.amount, date: t.date, description: t.note }));
+            showLedgerResult({ name: d.name }, parseFloat(d.balance) || 0, txns);
+            const lbl = document.getElementById("txnLabel");
+            if (lbl && d.updatedDate) lbl.innerText = "Recent Transactions · updated " + d.updatedDate;
+            document.querySelector("#ledgerResult .logout-link").style.display = "none";
+        } catch (e) {
+            console.error("Portal error:", e);
             errEl.innerText = "Kuch problem aayi, dobara try karein.";
         }
+    }
 
-        btn.disabled = false;
-        btn.innerHTML = '<i class="fa-solid fa-magnifying-glass"></i> Check Balance';
+    function initAccountTab() {
+        const token = new URLSearchParams(location.search).get("a");
+        if (token && /^[0-9a-f]{20,64}$/i.test(token)) {
+            document.getElementById("loginForm").classList.remove("hidden");
+            switchTab("ledger");
+            loadPortal(token);
+        } else {
+            const card = document.querySelector("#loginForm .login-card");
+            card.innerHTML = '<h3>Check Your Account</h3><p>Apna balance dekhne ke liye dukaan se bheja gaya <b>private link</b> kholein. Link nahi hai toh dukaan par puchhein.</p>';
+        }
     }
 
     function showLedgerResult(customer, balance, txns) {
@@ -725,14 +695,10 @@ input.qty-input { padding: 0 4px !important; }
     function logoutLedger() {
         document.getElementById("ledgerResult").classList.add("hidden");
         document.getElementById("loginForm").classList.remove("hidden");
-        document.getElementById("phoneInput").value = "";
         document.getElementById("loginError").innerText = "";
     }
 
-    // Enter key on phone input
-    document.getElementById("phoneInput").addEventListener("keydown", e => {
-        if (e.key === "Enter") verifyCustomer();
-    });
+    initAccountTab();
 </script>
     <script src="animations.js" defer></script>
 <script src="pwa-install.js" defer></script>

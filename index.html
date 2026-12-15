@@ -491,7 +491,7 @@ input.qty-input { padding: 0 4px !important; }
   firebase.initializeApp(firebaseConfig);
   const auth = firebase.auth();
   const db   = firebase.firestore();
-  db.enablePersistence({ synchronizeTabs: true }).catch(err => console.warn("Offline mode not available:", err.code));
+  (window.sbEnablePersistence ? sbEnablePersistence(db) : db.enablePersistence({ synchronizeTabs: true })).catch(err => console.warn("Offline mode not available:", err.code));
 
   const PIN_LEN = 6, MAX_ATTEMPTS = 3, LOCKOUT_SECS = 30;
   const inputs       = document.querySelectorAll(".pin-input");

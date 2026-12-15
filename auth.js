@@ -182,6 +182,7 @@ window.sbLedgerPost = async function (cust, amount, note) {
     date: new Date().toLocaleDateString("en-GB"),
     timestamp: firebase.firestore.FieldValue.serverTimestamp()
   });
+  window.sbPublishPortal(cust.id, false).catch(function () {});   // link bana hua hai toh balance taaza karo
 };
 
 window.sbPostOrderToLedger = async function (orderId, o) {
@@ -223,4 +224,80 @@ window.sbCustomerBalance = async function (name, phone) {
     if (e.type === "debit") bal += amt; else if (e.type === "credit") bal -= amt;
   });
   return Math.round(bal * 100) / 100;
+};
+
+
+/* ══ Firestore "client has already been terminated" fix ══
+   iPhone/Safari (aur PWA) background me jaate hi IndexedDB connection band/evict kar deta hai.
+   Multi-tab persistence (synchronizeTabs) us par Firestore client ko khud terminate kar deti hai,
+   phir har save/print par "The client has already been terminated" aata hai.
+   Fix: iOS/Safari par persistence band (memory cache), baaki browsers par chalu.
+   Backup: agar phir bhi terminate ho jaye toh page ek baar apne aap reload hota hai. */
+window.sbIsIOS = function () {
+  var ua = navigator.userAgent || "";
+  return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+};
+window.sbEnablePersistence = function (db) {
+  if (window.sbIsIOS()) return Promise.resolve();          // iOS: IndexedDB unreliable, skip
+  try { return db.enablePersistence({ synchronizeTabs: true }); }
+  catch (e) { return Promise.reject(e); }
+};
+(function terminatedRecovery() {
+  function isTerminated(m) { return /already been terminated/i.test(String(m || "")); }
+  function recover() {
+    try {
+      if (sessionStorage.getItem("sbTermReload") === "1") return;   // reload loop se bachao
+      sessionStorage.setItem("sbTermReload", "1");
+    } catch (e) {}
+    location.reload();
+  }
+  window.addEventListener("unhandledrejection", function (ev) {
+    if (isTerminated(ev && ev.reason && ev.reason.message)) recover();
+  });
+  window.addEventListener("error", function (ev) {
+    if (isTerminated(ev && ev.message)) recover();
+  });
+  window.addEventListener("pageshow", function () { try { sessionStorage.removeItem("sbTermReload"); } catch (e) {} });
+  // Save/print/WhatsApp ke catch blocks yahi helper use kar sakte hain
+  window.sbHandleSaveError = function (e) {
+    if (isTerminated(e && e.message)) {
+      alert("Connection reset ho gaya tha. Page reload ho raha hai — cart dubara bharke Save karein.");
+      location.reload();
+      return true;
+    }
+    return false;
+  };
+})();
+
+
+/* ══ Customer balance link (secure) ══
+   Phone number se balance dekhna band hi rahega (koi bhi kisi ka dekh leta tha).
+   Staff customer ko ek private link bhejta hai: customer_view.html?a=<random token>.
+   portal/{token} me sirf naam + balance + last 20 entries ka snapshot rehta hai. */
+window.sbPortalToken = function () {
+  var b = new Uint8Array(12); crypto.getRandomValues(b);
+  return Array.prototype.map.call(b, function (x) { return ("0" + x.toString(16)).slice(-2); }).join("");
+};
+// create=true: token na ho toh banao. Return: token ya null
+window.sbPublishPortal = async function (custId, create) {
+  var db = firebase.firestore(), cref = db.collection("customers").doc(custId);
+  var cs = await cref.get(); if (!cs.exists) return null;
+  var c = cs.data(), token = c.portalToken;
+  if (!token) { if (!create) return null; token = window.sbPortalToken(); await cref.update({ portalToken: token }); }
+  var snap = await db.collection("ledger").where("customerId", "==", custId).get();
+  var bal = parseFloat(c.openingDue) || 0;
+  var rows = snap.docs.map(function (d) { return d.data(); });
+  rows.forEach(function (e) { var m = parseFloat(e.amount) || 0; if (e.type === "debit") bal += m; else if (e.type === "credit") bal -= m; });
+  rows.sort(function (x, y) { return ((y.timestamp && y.timestamp.seconds) || 9e9) - ((x.timestamp && x.timestamp.seconds) || 9e9); });
+  var txns = rows.slice(0, 20).map(function (e) {
+    return { type: e.type, amount: parseFloat(e.amount) || 0, date: e.date || "", note: String(e.note || e.description || "").slice(0, 80) };
+  });
+  await db.collection("portal").doc(token).set({
+    name: c.name || "Customer", balance: Math.round(bal * 100) / 100, txns: txns,
+    updatedAt: firebase.firestore.FieldValue.serverTimestamp(), updatedDate: new Date().toLocaleDateString("en-GB")
+  });
+  return token;
+};
+window.sbPortalLink = function (token) {
+  return location.origin + location.pathname.replace(/[^\/]*$/, "") + "customer_view.html?a=" + token;
 };

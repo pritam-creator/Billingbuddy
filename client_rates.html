@@ -176,7 +176,7 @@ if(r==="staff"&&(p==="settings.html"||p==="employees.html"))location.replace("da
 
     <aside class="sidebar" id="sidebar">
         <div class="profile">
-            <img src="https://raw.githubusercontent.com/pritam-creator/billingbuddy-assets/refs/heads/main/Untitled.png" class="s-logo" alt="Logo">
+            <img src="icons/logo.png" class="s-logo" alt="Logo">
             <div class="profile-info">
                 <h4 id="sidebarName">Surjya Bakery</h4>
                 <p>Client Rate Manager</p>
@@ -306,7 +306,7 @@ if(r==="staff"&&(p==="settings.html"||p==="employees.html"))location.replace("da
     };
     firebase.initializeApp(firebaseConfig);
     const db = firebase.firestore();
-    db.enablePersistence({ synchronizeTabs: true }).catch(err => {
+    (window.sbEnablePersistence ? sbEnablePersistence(db) : db.enablePersistence({ synchronizeTabs: true })).catch(err => {
         console.warn("Offline mode not available:", err.code); // multiple tabs / unsupported browser
     });
 

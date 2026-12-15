@@ -311,7 +311,7 @@ input.qty-input { padding: 0 4px !important; }
     <!-- Sidebar -->
     <aside class="sidebar" id="sidebar">
         <div class="profile">
-            <img src="https://raw.githubusercontent.com/pritam-creator/billingbuddy-assets/refs/heads/main/Untitled.png" class="logo" alt="Logo">
+            <img src="icons/logo.png" class="logo" alt="Logo">
             <div class="profile-info">
                 <h4 id="sidebarName">Surjya Bakery</h4>
                 <p>POS Terminal</p>
@@ -535,7 +535,7 @@ input.qty-input { padding: 0 4px !important; }
     };
     firebase.initializeApp(firebaseConfig);
     const db = firebase.firestore();
-    db.enablePersistence({ synchronizeTabs: true }).catch(err => {
+    (window.sbEnablePersistence ? sbEnablePersistence(db) : db.enablePersistence({ synchronizeTabs: true })).catch(err => {
         console.warn("Offline mode not available:", err.code); // multiple tabs / unsupported browser
     });
 
@@ -1012,6 +1012,7 @@ input.qty-input { padding: 0 4px !important; }
             }
 
         } catch(e) {
+            if (window.sbHandleSaveError && sbHandleSaveError(e)) return;
             alert("Error saving: " + e.message);
             btn.disabled = false;
             btn.innerHTML = '<i class="fa-solid fa-print"></i> Print';
@@ -1325,6 +1326,7 @@ input.qty-input { padding: 0 4px !important; }
             generateInvNo();
 
         } catch(e) {
+            if (window.sbHandleSaveError && sbHandleSaveError(e)) return;
             alert("Error: " + e.message);
         }
 

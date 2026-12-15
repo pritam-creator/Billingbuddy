@@ -316,7 +316,7 @@ input.qty-input { padding: 0 4px !important; }
     <!-- Sidebar -->
     <aside class="sidebar" id="sidebar">
         <div class="profile">
-            <img src="https://raw.githubusercontent.com/pritam-creator/billingbuddy-assets/refs/heads/main/Untitled.png" class="s-logo" alt="Logo">
+            <img src="icons/logo.png" class="s-logo" alt="Logo">
             <div class="profile-info">
                 <h4 id="sidebarName">Surjya Bakery</h4>
                 <p>Administrator</p>
@@ -551,7 +551,7 @@ input.qty-input { padding: 0 4px !important; }
     };
     firebase.initializeApp(firebaseConfig);
     const db = firebase.firestore();
-    db.enablePersistence({ synchronizeTabs: true }).catch(err => {
+    (window.sbEnablePersistence ? sbEnablePersistence(db) : db.enablePersistence({ synchronizeTabs: true })).catch(err => {
         console.warn("Offline mode not available:", err.code); // multiple tabs / unsupported browser
     });
 
@@ -752,6 +752,7 @@ input.qty-input { padding: 0 4px !important; }
             date: new Date().toLocaleDateString("en-GB"),
             timestamp: firebase.firestore.FieldValue.serverTimestamp()
         });
+        sbPublishPortal(activeId, false).catch(() => {});   // customer ka link-balance taaza
 
         document.getElementById("entryAmt").value  = "";
         document.getElementById("entryNote").value = "";
@@ -836,6 +837,7 @@ input.qty-input { padding: 0 4px !important; }
     document.getElementById("delTxnBtn").onclick = async () => {
         if (!pendingTxnId) return;
         await db.collection("ledger").doc(pendingTxnId).delete();
+        if (activeId) sbPublishPortal(activeId, false).catch(() => {});
         closeDelTxn();
     };
 
@@ -859,10 +861,13 @@ input.qty-input { padding: 0 4px !important; }
     };
 
     // ── WhatsApp Reminder ──
-    function sendWhatsApp() {
+    async function sendWhatsApp() {
         const cust = allCustomers.find(c => c.id === activeId);
         if (!cust?.phone) return alert("Phone number nahi hai.");
-        const msg = `Namaste ${cust.name}! Surjya Bakery se reminder 🥐\nAapka pending balance: ₹${Math.abs(Math.round(currentBalance))}\nKripya time se settlement karein. Dhanyawad! 🙏`;
+        let link = "";
+        try { const t = await sbPublishPortal(cust.id, true); if (t) link = "\n\n🔗 Apna balance/ledger yahan dekhein:\n" + sbPortalLink(t); }
+        catch (e) { console.warn("portal link failed:", e); }
+        const msg = `Namaste ${cust.name}! Surjya Bakery se reminder 🥐\nAapka pending balance: ₹${Math.abs(Math.round(currentBalance))}\nKripya time se settlement karein. Dhanyawad! 🙏${link}`;
         window.open(`https://wa.me/${sbWaPhone(cust.phone)}?text=${encodeURIComponent(msg)}`);
     }
 

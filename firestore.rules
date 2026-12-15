@@ -52,6 +52,14 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // ── Customer balance links (customer_view.html?a=TOKEN) ──
+    // Token andaaza nahi lagaya ja sakta (24 hex), isliye sirf 'get' public hai, 'list' band.
+    match /portal/{token} {
+      allow get: if token.size() >= 20;
+      allow list: if false;
+      allow create, update, delete: if isActive();
+    }
+
     // ── Public menu + customer orders ────────────────────────
     match /items/{id} {
       allow read: if true;                 // customer menu
